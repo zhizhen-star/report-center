@@ -87,12 +87,14 @@
       render();
     });
   }
-  function copyText(text){
+  function copyText(text, isPublic){
+    var tip = isPublic ? ('已复制公网链接（同事可用）：' + text)
+                       : ('已复制本机链接（只有这台电脑能用）：' + text);
     if (navigator.clipboard && navigator.clipboard.writeText){
-      return navigator.clipboard.writeText(text).then(function(){ toast('已复制查看链接：' + text); })
-        .catch(function(){ window.prompt('复制这个查看链接发给同事：', text); });
+      return navigator.clipboard.writeText(text).then(function(){ toast(tip); })
+        .catch(function(){ window.prompt('复制这个链接发给同事：', text); });
     }
-    window.prompt('复制这个查看链接发给同事：', text);
+    window.prompt('复制这个链接发给同事：', text);
   }
 
   /* ---------- 弹窗 ---------- */
@@ -278,7 +280,10 @@
     var b;
     if ((b = document.getElementById('btnNewProject'))) b.onclick = openNewProject;
     if ((b = document.getElementById('btnUpload'))) b.onclick = function(){ openUpload(); };
-    if ((b = document.getElementById('btnCopyLink'))) b.onclick = function(){ copyText(location.origin + '/'); };
+    if ((b = document.getElementById('btnCopyLink'))) b.onclick = function(){
+      var share = (state && state.publishUrl) ? state.publishUrl : (location.origin + '/');
+      copyText(share, !!(state && state.publishUrl));
+    };
     if ((b = document.getElementById('btnPublish'))) b.onclick = function(){ openPublish(); };
     if ((b = document.getElementById('btnLogout'))) b.onclick = function(){
       api('/api/logout', { method:'POST' }).then(function(){
@@ -294,40 +299,57 @@
     api('/api/publish').then(function(st){ publishModal(st); }).catch(function(e){ toast('读取发布设置失败：' + e.message); });
   }
 
-  function publishHelp(isGH){
-    if (isGH){
+  function providerName(p){
+    return p === 'github' ? 'GitHub Pages' : (p === 'gitee' ? 'Gitee Pages' : 'Netlify');
+  }
+
+  function publishHelp(prov){
+    if (prov === 'github'){
       return '<b>怎么拿令牌</b>：github.com → 右上头像 → Settings → Developer settings → Personal access tokens (classic) → Generate new token，勾选 <code>repo</code> 权限，生成后复制粘贴到上面。<br>' +
-        '仓库不存在会自动建一个公开仓库并打开 Pages，链接形如 <code>用户名.github.io/仓库名/</code>，首次要等 1 分钟左右出现内容。';
+        '仓库不存在会自动建一个公开仓库并打开 Pages，链接形如 <code>用户名.github.io/仓库名/</code>，首次要等 1 分钟左右出现内容。<br>' +
+        '<b>注意</b>：国内不少网络打不开 github.com，如果打不开，改用上面的 Gitee。';
+    }
+    if (prov === 'gitee'){
+      return '<b>怎么拿令牌</b>：gitee.com → 右上头像 → 设置 → 安全设置 → 私人令牌 → 生成新令牌，勾选 <code>projects</code> 权限，提交后把令牌复制过来（只显示这一次）。<br>' +
+        '仓库不存在会自动建一个<b>公开</b>仓库；第一次发完要去仓库「服务 → Gitee Pages」点一次「启动服务」（需要实名认证），之后同事的链接就是 <code>用户名.gitee.io/仓库名/</code>。<br>' +
+        '<b>注意</b>：Gitee 免费版发布后不会自动生效，要回 Gitee 仓库点一次「更新」重新部署（自动部署是付费版功能）。嫌麻烦就改用云主机那一版。';
     }
     return '<b>怎么拿令牌</b>：netlify.com 登录 → 右上头像 → User settings → Applications → Personal access tokens → New access token，复制后粘到上面。<br>' +
       '第一次发布会自动建一个站点，之后就固定用这个站点，同事的链接永远不变。';
   }
 
   function publishModal(st){
-    var isGH = st.provider === 'github';
+    var prov = st.provider === 'github' ? 'github' : (st.provider === 'gitee' ? 'gitee' : 'netlify');
+    var ready = prov === 'gitee' ? !!(st.gitee && st.gitee.tokenSet && st.gitee.repo) : st.ready;
     var body =
       '<div class="plstate">' +
-        (st.ready
-          ? '<b>已连接</b> ' + (isGH ? 'GitHub Pages' : 'Netlify') +
+        (ready
+          ? '<b>已连接</b> ' + providerName(prov) +
             (st.url ? ' · <a href="' + esc(st.url) + '" target="_blank" rel="noopener">' + esc(st.url) + '</a>' : '') +
             '<div class="plsub">' + (st.lastAt ? ('上次发布 ' + fmtTime(st.lastAt) + ' · ' + esc(st.lastMessage || '')) : '还没发布过，点「立即发布」推一次。') + '</div>'
           : '<b>还没连接托管商</b><div class="plsub">填一次令牌，以后只要点「立即发布」，几十秒后同事的链接就是最新内容。</div>') +
       '</div>' +
       '<div class="field"><label>发布到</label>' +
         '<select id="plProvider">' +
-          '<option value="netlify"' + (!isGH ? ' selected' : '') + '>Netlify（最简单，一个令牌搞定）</option>' +
-          '<option value="github"' + (isGH ? ' selected' : '') + '>GitHub Pages（国内相对好访问）</option>' +
+          '<option value="gitee"' + (prov === 'gitee' ? ' selected' : '') + '>Gitee Pages（国内最快，推荐）</option>' +
+          '<option value="github"' + (prov === 'github' ? ' selected' : '') + '>GitHub Pages（需要能打开 github.com）</option>' +
+          '<option value="netlify"' + (prov === 'netlify' ? ' selected' : '') + '>Netlify（最简单，一个令牌搞定）</option>' +
         '</select></div>' +
-      '<div id="plNetlify"' + (isGH ? ' style="display:none"' : '') + '>' +
+      '<div id="plGitee"' + (prov === 'gitee' ? '' : ' style="display:none"') + '>' +
+        '<div class="field"><label>Gitee 私人令牌</label><input type="password" id="plTToken" placeholder="' + (st.gitee.tokenSet ? '已保存，留空表示不修改' : '设置 → 安全设置 → 私人令牌') + '"></div>' +
+        '<div class="field"><label>仓库名（不存在会自动创建）</label><input type="text" id="plTRepo" value="' + esc(st.gitee.repo || 'report-center') + '" placeholder="report-center"></div>' +
+        '<div class="field"><label>分支</label><input type="text" id="plTBranch" value="' + esc(st.gitee.branch || 'master') + '" placeholder="master"></div>' +
+      '</div>' +
+      '<div id="plNetlify"' + (prov === 'netlify' ? '' : ' style="display:none"') + '>' +
         '<div class="field"><label>Netlify 访问令牌</label><input type="password" id="plNToken" placeholder="' + (st.netlify.tokenSet ? '已保存，留空表示不修改' : '粘贴 Personal access token') + '"></div>' +
         '<div class="field"><label>站点名（可选，留空自动生成）</label><input type="text" id="plNSite" value="' + esc(st.netlify.siteName) + '" placeholder="例如 wuliu-report"></div>' +
       '</div>' +
-      '<div id="plGithub"' + (isGH ? '' : ' style="display:none"') + '>' +
+      '<div id="plGithub"' + (prov === 'github' ? '' : ' style="display:none"') + '>' +
         '<div class="field"><label>GitHub 访问令牌</label><input type="password" id="plGToken" placeholder="' + (st.github.tokenSet ? '已保存，留空表示不修改' : 'ghp_ 开头，需要 repo 权限') + '"></div>' +
         '<div class="field"><label>仓库名（不存在会自动创建）</label><input type="text" id="plGRepo" value="' + esc(st.github.repo) + '" placeholder="report-center"></div>' +
         '<div class="field"><label>分支</label><input type="text" id="plGBranch" value="' + esc(st.github.branch) + '" placeholder="main"></div>' +
       '</div>' +
-      '<div class="plhelp" id="plHelp">' + publishHelp(isGH) + '</div>' +
+      '<div class="plhelp" id="plHelp">' + publishHelp(prov) + '</div>' +
       '<div class="plnote" id="plNote"></div>';
 
     var m = modal({
@@ -339,7 +361,7 @@
         { text:'验证令牌', keepOpen:true, onClick:function(ctx){
             var note = ctx.body.querySelector('#plNote');
             var provider = ctx.body.querySelector('#plProvider').value;
-            var input = ctx.body.querySelector(provider === 'github' ? '#plGToken' : '#plNToken');
+            var input = ctx.body.querySelector(provider === 'gitee' ? '#plTToken' : (provider === 'github' ? '#plGToken' : '#plNToken'));
             note.className = 'plnote on';
             note.textContent = '正在验证…';
             api('/api/publish/check', { method:'POST', json:{ provider: provider, token: input ? input.value : '' } }).then(function(d){
@@ -355,16 +377,22 @@
           }},
         { text:'立即发布', cls:'primary', keepOpen:true, onClick:function(ctx){
             var note = ctx.body.querySelector('#plNote');
-            var provider = ctx.body.querySelector('#plProvider').value;
             note.className = 'plnote on';
-            note.textContent = '正在打包并上传，第一次可能要 30～60 秒…';
+            var provNow = ctx.body.querySelector('#plProvider').value;
+            note.textContent = provNow === 'gitee'
+              ? '正在打包并上传到 Gitee，报告较大时可能要 1～3 分钟，请不要关页面…'
+              : '正在打包并上传，第一次可能要 30～60 秒…';
             savePublishConfig(ctx.body, false).then(function(){
               return api('/api/publish', { method:'POST' });
             }).then(function(d){
               note.className = 'plnote on ok';
-              note.innerHTML = '发布成功（' + d.reports + ' 份文件）。同事打开：' +
-                (d.url ? '<a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.url) + '</a>' : '托管商后台') +
-                (d.provider === 'github' ? '<br>GitHub Pages 首次构建约需 1 分钟，稍等再刷新。' : '<br>Netlify 大约 20～30 秒后生效，刷新即可。');
+              var link = d.url ? '<a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.url) + '</a>' : '托管商后台';
+              var tail = d.provider === 'github'
+                ? '<br>GitHub Pages 首次构建约需 1 分钟，稍等再刷新。'
+                : d.provider === 'gitee'
+                  ? '<br>第一次：去 Gitee 仓库 →「服务」→「Gitee Pages」→ 启动服务（要实名），然后打开上面的链接。<br><b>Gitee 免费版每次发布后还要回 Gitee 点一次「更新」</b>才会生效——这是 Gitee 的限制，不是没传上去。'
+                  : '<br>Netlify 大约 20～30 秒后生效，刷新即可。';
+              note.innerHTML = '发布成功（' + d.reports + ' 份文件）。同事打开：' + link + tail;
               toast('已发布：' + d.reports + ' 份文件');
             }).catch(function(e){
               note.className = 'plnote on err';
@@ -387,26 +415,33 @@
 
     var sel = m.body.querySelector('#plProvider');
     sel.onchange = function(){
-      var gh = sel.value === 'github';
-      m.body.querySelector('#plNetlify').style.display = gh ? 'none' : '';
-      m.body.querySelector('#plGithub').style.display = gh ? '' : 'none';
-      m.body.querySelector('#plHelp').innerHTML = publishHelp(gh);
+      var v = sel.value;
+      m.body.querySelector('#plGitee').style.display = v === 'gitee' ? '' : 'none';
+      m.body.querySelector('#plNetlify').style.display = v === 'netlify' ? '' : 'none';
+      m.body.querySelector('#plGithub').style.display = v === 'github' ? '' : 'none';
+      m.body.querySelector('#plHelp').innerHTML = publishHelp(v);
     };
   }
 
   function savePublishConfig(bodyEl, silent){
     var provider = bodyEl.querySelector('#plProvider').value;
-    var payload = { provider: provider, netlify:{}, github:{} };
+    var payload = { provider: provider, netlify:{}, github:{}, gitee:{} };
     var nt = bodyEl.querySelector('#plNToken');
     var ns = bodyEl.querySelector('#plNSite');
     var gt = bodyEl.querySelector('#plGToken');
     var gr = bodyEl.querySelector('#plGRepo');
     var gb = bodyEl.querySelector('#plGBranch');
+    var tt = bodyEl.querySelector('#plTToken');
+    var tr = bodyEl.querySelector('#plTRepo');
+    var tb = bodyEl.querySelector('#plTBranch');
     if (nt) payload.netlify.token = nt.value;
     if (ns) payload.netlify.siteName = ns.value;
     if (gt) payload.github.token = gt.value;
     if (gr) payload.github.repo = gr.value;
     if (gb) payload.github.branch = gb.value;
+    if (tt) payload.gitee.token = tt.value;
+    if (tr) payload.gitee.repo = tr.value;
+    if (tb) payload.gitee.branch = tb.value;
     return api('/api/publish/config', { method:'POST', json: payload }).then(function(){
       if (silent){
         var note = bodyEl.querySelector('#plNote');
@@ -416,7 +451,7 @@
       return true;
     });
   }
-  /* ---------- 查看页 ---------- */
+/* ---------- 查看页 ---------- */
   function renderViewer(){
     var r = (state.reports || []).filter(function(x){ return x.id === ui.viewId; })[0];
     if (!r){ ui.viewId = null; render(); return; }
