@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>散件发件求助率统计报告（片区 / 网点 / 合作商 · 可编辑）</title>
+<script src="../vendor/echarts.min.js"></script>
+<style>
+:root{--bg:#f5f6fa;--card:#fff;--border:#e5e7eb;--text:#111827;--sub:#6b7280;--accent:#4f46e5;--soft:#eef2ff;--warn:#b45309;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-size:14.5px;line-height:1.65;}
+.wrap{max-width:1300px;margin:0 auto;padding:28px 22px 80px;}
+header.top{border-bottom:1px solid var(--border);padding-bottom:16px;margin-bottom:16px;}
+header.top h1{font-size:25px;font-weight:800;letter-spacing:.4px;}
+header.top .meta{color:var(--sub);font-size:13px;margin-top:7px;}
+.toolbar{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 18px;margin-bottom:12px;}
+.field{display:flex;flex-direction:column;gap:6px;}
+.field label{font-size:12.5px;color:var(--sub);}
+.field select{padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:14px;background:#fff;min-width:148px;max-width:250px;}
+.field input[type=date]{width:132px;padding:7px 6px;border:1px solid var(--border);border-radius:8px;font-size:13.5px;background:#fff;color:#111827;}
+.date-range{display:flex;align-items:center;gap:6px;}
+.date-range span{color:var(--sub);font-size:13px;}
+.date-quick{display:flex;gap:4px;margin-top:0;}
+.field-wide{flex-basis:100%;order:9;flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px dashed var(--border);padding-top:10px;}
+.field-wide label{min-width:172px;}
+.bar-right{order:5;}
+.date-quick button{font-size:11.5px;padding:2px 7px;border:1px solid var(--border);background:#fff;color:#4b5563;border-radius:6px;cursor:pointer;}
+.date-quick button:hover{background:#eef2ff;border-color:#c7d2fe;color:#4338ca;}
+button{padding:8px 13px;border:1px solid var(--border);background:#fff;border-radius:8px;font-size:13px;cursor:pointer;color:var(--text);}
+button:hover{filter:brightness(.97);}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+button.ghost{color:#4b5563;}
+button.mini{padding:3px 9px;font-size:12px;border-radius:6px;color:#4b5563;}
+.cblock{border:1px solid #e5e7eb;border-radius:10px;padding:12px 14px;margin-bottom:14px;background:#fcfcfe;}
+.cb-head{display:flex;gap:8px;align-items:center;margin-bottom:8px;}
+input.cb-title{flex:1;font-size:15px;font-weight:700;color:#111827;border:1px solid #e5e7eb;border-radius:8px;padding:6px 10px;background:#fff;}
+.cb-text{border-left:3px solid #a5b4fc;background:#f5f6ff;padding:8px 12px;border-radius:6px;font-size:13px;line-height:1.8;margin:8px 0;min-height:34px;white-space:pre-wrap;}
+.cb-tools{display:flex;gap:6px;margin-top:6px;}
+.cblock th,.cblock td{border:1px solid #e5e7eb;white-space:normal;min-width:90px;}
+.cblock tbody td{height:32px;}
+.cblock thead th{background:#f1f3fb;}
+select.mini-sel{padding:3px 6px;font-size:12px;border:1px solid #d1d5db;border-radius:6px;color:#374151;background:#fff;}
+.bar-right{margin-left:auto;display:flex;gap:8px;align-items:center;}
+.dirty{display:none;font-size:12px;color:var(--warn);background:#fffbeb;border:1px solid #fde68a;border-radius:999px;padding:3px 10px;}
+.dirty.on{display:inline-block;}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px 2px;font-size:12.5px;color:var(--sub);align-items:center;}
+.chip{background:#fff;border:1px solid var(--border);border-radius:999px;padding:3px 10px;color:#374151;}
+.chip b{color:var(--accent);font-weight:700;}
+.hintbar{display:none;margin:0 0 16px;padding:9px 12px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:12.5px;}
+.hintbar.on{display:block;}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:20px;}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:15px 16px;}
+.kpi .label{color:var(--sub);font-size:12.5px;}
+.kpi .value{font-size:22px;font-weight:800;margin-top:4px;}
+.kpi .sub{font-size:11.5px;color:#9ca3af;}
+section{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:18px;}
+section h2{font-size:18px;font-weight:700;margin-bottom:4px;}
+section h2 .tag{font-size:11.5px;font-weight:500;color:var(--accent);background:var(--soft);padding:1px 7px;border-radius:6px;margin-left:6px;vertical-align:2px;}
+section .desc{color:var(--sub);font-size:12.5px;margin-bottom:12px;}
+.analysis{background:#f8f9ff;border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:10px 14px;font-size:13.5px;color:#374151;margin:8px 0 14px;outline:none;}
+.analysis:hover{background:#f2f4ff;}
+.analysis:focus{background:#eef2ff;box-shadow:inset 0 0 0 1px #c7d2fe;}
+.analysis .an-label{display:block;font-size:11.5px;color:#8b8fa3;margin-bottom:2px;user-select:none;}
+.chart{width:100%;height:330px;}
+.chart.tall{height:420px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.tbl-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 8px;}
+.tbl-count{font-size:12px;color:#9ca3af;}
+.tablewrap{overflow:auto;max-height:540px;border:1px solid var(--border);border-radius:10px;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th,td{padding:7px 10px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap;}
+thead th{position:sticky;top:0;background:#f8fafc;color:#4b5563;font-weight:600;font-size:12.5px;z-index:2;}
+thead th[data-col]{cursor:pointer;user-select:none;}
+thead th[data-col]:hover{background:#eef2ff;color:#1e3a8a;}
+thead th .arr{color:#cbd5e1;font-size:10px;margin-left:2px;}
+thead th .arr.on{color:#1e3a8a;}
+tbody tr:hover{background:#fafaff;}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;}
+td[contenteditable]:hover,th[contenteditable]:hover{background:#f5f7ff;box-shadow:inset 0 0 0 1px #dbe3ff;}
+td[contenteditable]:focus{outline:none;background:#eef2ff;box-shadow:inset 0 0 0 1.5px var(--accent);}
+th.ops,td.ops{width:44px;text-align:center;color:#c7cbe0;}
+button.del{border:none;background:transparent;color:#c7cbe0;font-size:16px;line-height:1;cursor:pointer;padding:0 4px;}
+button.del:hover{color:#dc2626;}
+.tbl.collapsed tr.over-limit{display:none;}
+.tbl.grouped tr.over-limit{display:none;}
+.tbl tr.g-hide{display:none;}
+tr.grp-row td{background:#f1f3fb;cursor:pointer;user-select:none;font-size:13px;color:#374151;}
+tr.grp-row .caret{display:inline-block;width:14px;color:#6b7280;transition:.15s;}
+tr.grp-row.folded .caret{transform:rotate(-90deg);}
+tr.grp-row .grp-meta{color:#6b7280;margin:0 12px;font-size:12px;}
+tr.grp-row button{float:right;margin-top:-1px;}
+.empty{color:var(--sub);padding:16px;text-align:center;}
+.toast{position:fixed;right:22px;bottom:24px;background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;transform:translateY(8px);transition:.25s;z-index:99;max-width:420px;}
+.toast.on{opacity:1;transform:translateY(0);}
+/* ---------- 对象趋势下钻抽屉（新增，不改动原有板块） ---------- */
+.drill-mask{position:fixed;inset:0;background:rgba(17,24,39,.36);opacity:0;visibility:hidden;transition:.22s;z-index:60;}
+.drill-mask.on{opacity:1;visibility:visible;}
+.drill-panel{position:fixed;top:0;right:0;height:100vh;width:min(1060px,94vw);background:#fff;box-shadow:-14px 0 44px rgba(17,24,39,.2);transform:translateX(103%);transition:transform .26s ease;z-index:61;display:flex;flex-direction:column;}
+.drill-panel.on{transform:translateX(0);}
+.dw-head{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;padding:15px 20px;border-bottom:1px solid var(--border);background:#fcfcfe;flex-wrap:wrap;}
+.dw-eyebrow{font-size:11.5px;color:var(--accent);background:var(--soft);display:inline-block;padding:1px 8px;border-radius:6px;}
+.dw-head h3{font-size:19px;font-weight:800;margin-top:6px;}
+.dw-crumb{font-size:12px;color:var(--sub);margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+.dw-crumb .cb{color:var(--accent);cursor:pointer;background:var(--soft);border-radius:6px;padding:1px 8px;}
+.dw-crumb .cb:hover{background:#e0e7ff;}
+.dw-crumb .sep{color:#c7cbe0;}
+.dw-head-right{display:flex;gap:8px;align-items:center;}
+.dw-body{flex:1;overflow:auto;padding:16px 20px 70px;}
+.dw-kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:18px;}
+.dw-kpi{border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:#fcfcfe;}
+.dw-kpi .l{font-size:11.5px;color:var(--sub);}
+.dw-kpi .v{font-size:18px;font-weight:800;margin-top:2px;}
+.dw-sec{margin-bottom:20px;}
+.dw-t{font-size:13px;font-weight:700;color:#374151;margin-bottom:8px;border-left:3px solid var(--accent);padding-left:8px;}
+.dw-t small{font-weight:400;color:#9ca3af;margin-left:6px;}
+.dw-grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.dw-dcard{border:1px solid var(--border);border-radius:12px;padding:10px 12px 4px;background:#fcfcfe;}
+.dw-dcard .dw-t{border-left:3px solid #a5b4fc;font-size:12.5px;margin-bottom:2px;}
+.dw-tbl{width:100%;border-collapse:collapse;font-size:13px;}
+.dw-tbl th,.dw-tbl td{padding:6px 9px;border-bottom:1px solid var(--border);white-space:nowrap;text-align:left;}
+.dw-tbl thead th{position:sticky;top:0;background:#f8fafc;font-size:12.5px;color:#4b5563;font-weight:600;z-index:2;}
+.dw-tbl td.num,.dw-tbl th.num{text-align:right;font-variant-numeric:tabular-nums;}
+.dw-body .tablewrap{max-height:360px;border:1px solid var(--border);border-radius:10px;}
+.dw-empty{color:var(--sub);padding:18px;text-align:center;font-size:13px;}
+.drill-go{display:inline-block;margin-left:8px;font-size:11.5px;color:var(--accent);background:var(--soft);border-radius:6px;padding:0 6px;cursor:pointer;user-select:none;white-space:nowrap;}
+.drill-go:hover{background:#e0e7ff;}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr);}.grid2{grid-template-columns:1fr;}.dw-kpis{grid-template-columns:repeat(3,1fr);}.dw-grid2{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>散件发件求助率统计报告</h1>
+    <div class="meta" id="meta"></div>
+  </header>
+  <div class="toolbar">
+    <div class="field">
+      <label>责任类型</label>
+      <select id="selType"></select>
+    </div>
+    <div class="field">
+      <label>网格片区</label>
+      <select id="selArea"></select>
+    </div>
+    <div class="field">
+      <label>KPI网点（精确匹配）</label>
+      <select id="selOutlet"></select>
+    </div>
+    <div class="field field-wide">
+      <label>考核日期（起止相同＝单日）</label>
+      <div class="date-range">
+        <input type="date" id="dateFrom">
+        <span>~</span>
+        <input type="date" id="dateTo">
+      </div>
+      <div class="date-quick">
+        <button data-day="all">全部</button>
+        <button data-day="-1">最后1天</button>
+        <button data-day="-3">近3天</button>
+        <button data-day="-7">近7天</button>
+      </div>
+    </div>
+    <div class="bar-right">
+      <span class="dirty" id="dirtyBadge">有未保存的修改</span>
+      <button id="btnSave" class="primary">保存修改</button>
+      <button id="btnExport">导出 HTML</button>
+      <button id="btnResetFilter" class="ghost">重置筛选</button>
+      <button id="btnClearEdits" class="ghost">清空自定义</button>
+    </div>
+  </div>
+  <div class="hintbar" id="viewHint"></div>
+  <div class="chips" id="chips"></div>
+  <div class="kpis" id="kpiBox"></div>
+  <section>
+    <h2>报告摘要</h2>
+    <p class="desc">文字可直接点击编辑；表格单元格同样可改，行可增删。改完点顶部「保存修改」才写入本机，「导出 HTML」可生成替换用的新文件。</p>
+    <div class="analysis" id="an-summary" contenteditable="true"></div>
+  </section>
+  <section>
+    <h2>一、责任类型分布</h2>
+    <p class="desc">按当前筛选结果统计各责任类型工单占比；选中单一类型时展示该类型与其他类型对比。点表格里的「趋势 ›」或饼图扇区，可单独看该责任类型的每日趋势。</p>
+    <div class="analysis" id="an-type" contenteditable="true"></div>
+    <div class="grid2">
+      <div id="typePie" class="chart"></div>
+      <div id="tblType"></div>
+    </div>
+  </section>
+  <section>
+    <h2>二、每日趋势</h2>
+    <p class="desc" id="dailyDesc"></p>
+    <div class="analysis" id="an-daily" contenteditable="true"></div>
+    <div id="dailyChart" class="chart" style="height:320px;"></div>
+    <p class="desc" style="margin-top:14px;">下面是逐日明细表：起止日期选同一天就只有 1 行，选几天就有几行，可直接对照每天各责任类型的单量。</p>
+    <div id="tblDaily"></div>
+  </section>
+  <section>
+    <h2>三、求助时间段分布<span class="tag">新增</span></h2>
+    <p class="desc" id="slotDesc"></p>
+    <div class="analysis" id="an-slot" contenteditable="true"></div>
+    <div id="slotChart" class="chart" style="height:300px;"></div>
+    <div id="tblSlot" style="margin-top:14px;"></div>
+  </section>
+  <section>
+    <h2>四、网格片区统计<span class="tag">新增</span></h2>
+    <p class="desc" id="areaDesc"></p>
+    <div class="analysis" id="an-area" contenteditable="true"></div>
+    <div id="areaChart" class="chart tall"></div>
+    <div id="tblArea" style="margin-top:14px;"></div>
+  </section>
+  <section>
+    <h2>五、中心对比</h2>
+    <p class="desc" id="centerDesc"></p>
+    <div class="analysis" id="an-center" contenteditable="true"></div>
+    <div id="centerChart" class="chart"></div>
+    <div id="tblCenter" style="margin-top:14px;"></div>
+  </section>
+  <section>
+    <h2>六、KPI网点明细</h2>
+    <p class="desc" id="netDesc"></p>
+    <div class="analysis" id="an-net" contenteditable="true"></div>
+    <div id="netChart" class="chart tall"></div>
+    <div class="tbl-tools" style="margin-top:14px;">
+      <span class="tbl-count">表格分组方式：</span>
+      <select id="netGroupBy" class="mini-sel">
+        <option value="area">按网格片区分组</option>
+        <option value="center">按中心分组</option>
+      </select>
+      <button class="mini" id="btnCsvNet">导出网点全量 CSV</button>
+    </div>
+    <div id="tblNet" style="margin-top:8px;"></div>
+  </section>
+  <section>
+    <h2>七、考核业务员<span class="tag">新增</span></h2>
+    <p class="desc" id="bossDesc"></p>
+    <div class="analysis" id="an-boss" contenteditable="true"></div>
+    <div id="bossChart" class="chart tall"></div>
+    <div class="tbl-tools" style="margin-top:14px;">
+      <span class="tbl-count">表格分组方式：</span>
+      <select id="bossGroupBy" class="mini-sel">
+        <option value="area">按网格片区分组</option>
+        <option value="center">按中心分组</option>
+      </select>
+      <button class="mini" id="btnCsvBoss">导出业务员全量 CSV</button>
+    </div>
+    <div id="tblBoss" style="margin-top:8px;"></div>
+  </section>
+  <section>
+    <h2>八、订单合作商<span class="tag">新增</span></h2>
+    <p class="desc" id="storeDesc"></p>
+    <div class="analysis" id="an-store" contenteditable="true"></div>
+    <div id="storeChart" class="chart tall"></div>
+    <div class="tbl-tools" style="margin-top:14px;">
+      <span class="tbl-count">表格分组方式：</span>
+      <select id="storeGroupBy" class="mini-sel">
+        <option value="area">按网格片区分组</option>
+        <option value="center">按中心分组</option>
+      </select>
+      <button class="mini" id="btnCsvStore">导出合作商×网点明细 CSV</button>
+    </div>
+    <div id="tblStore" style="margin-top:8px;"></div>
+    <p class="desc" style="margin-top:12px;">需要「合作商 × KPI网点」逐条对照的完整明细，点上方「导出合作商×网点明细 CSV」即可拿到，页面上不再重复铺一张表。</p>
+  </section>
+  <section>
+    <h2>九、工单来源与定责环节</h2>
+    <div class="analysis" id="an-source" contenteditable="true"></div>
+    <div class="grid2">
+      <div>
+        <p class="desc">工单来源分布 TOP10</p>
+        <div id="tblSource"></div>
+      </div>
+      <div>
+        <p class="desc">定责环节分布</p>
+        <div id="tblTicket"></div>
+      </div>
+    </div>
+  </section>
+  <section id="secCustom">
+    <h2>十、自定义数据<span class="tag">可自由增删</span></h2>
+    <p class="desc">
+      这里可以继续加你自己要的统计：点下方「+ 新增自定义板块」，填标题、写说明、表格里改列名和数字都行，
+      还能「加一行 / 加一列 / 删本板块」。内容随顶部「保存修改」写入本机，导出 HTML 会一起带走。
+    </p>
+    <div id="customWrap"></div>
+    <div class="tbl-tools">
+      <button class="mini" id="btnAddCustom">+ 新增自定义板块</button>
+      <button class="mini" id="btnAddCustomTable">+ 新增纯表格板块</button>
+    </div>
+  </section>
+</div>
+<div class="drill-mask" id="drillMask"></div>
+<aside class="drill-panel" id="drillPanel" aria-hidden="true">
+  <div class="dw-head">
+    <div>
+      <span class="dw-eyebrow" id="dwKind">对象趋势</span>
+      <h3 id="dwTitle">—</h3>
+      <div class="dw-crumb" id="dwCrumb"></div>
+    </div>
+    <div class="dw-head-right">
+      <button class="mini" id="dwClose">关闭 ✕</button>
+    </div>
+  </div>
+  <div class="dw-body">
+    <div class="dw-kpis" id="dwKpis"></div>
+    <div class="dw-sec">
+      <p class="dw-t">每日趋势 <small>柱：该对象当日单量　线：占当日上级范围比</small></p>
+      <div id="dwTrend" class="chart" style="height:300px;"></div>
+    </div>
+    <div class="dw-sec">
+      <p class="dw-t">逐日汇总 <small>仅汇总数据，不含任何运单明细</small></p>
+      <div id="dwDailyTbl"></div>
+    </div>
+    <div class="dw-sec">
+      <p class="dw-t">构成下钻 <small>点击柱子可继续查看该对象的趋势</small></p>
+      <div class="dw-grid2" id="dwDists"></div>
+    </div>
+  </div>
+</aside>
+<div class="toast" id="toast"></div>
+<script>
+/*CORE_START*/
+var DATA = {"meta": {"start": "2026-12-26", "end": "2026-12-26", "total": 225, "uniqueWb": 220, "types": ["退货商品寄错问题", "态度类发件", "待取件", "发件求助", "退货快递不收件问题", "取件超时", "发件违规收费", "订单虚假改约", "订单未规范操作", "快递员上门取件问题", "问题件求助", "订单虚假撤销", "拒绝取件", "订单虚假取件", "预约超时"], "areas": ["深圳一区", "惠州一区", "东莞一区", "东莞二区", "深圳二区", "惠州二区"], "outlets": [{"n": "深圳公明", "a": "深圳一区", "c": "深圳中心", "t": 11}, {"n": "惠州大亚湾", "a": "惠州一区", "c": "惠州中心", "t": 10}, {"n": "深圳景华", "a": "深圳一区", "c": "深圳中心", "t": 9}, {"n": "东莞大朗", "a": "东莞二区", "c": "惠州中心", "t": 8}, {"n": "东莞常平", "a": "东莞二区", "c": "惠州中心", "t": 8}, {"n": "东莞大岭山", "a": "东莞一区", "c": "东莞中心", "t": 8}, {"n": "东莞塘厦镇", "a": "东莞二区", "c": "惠州中心", "t": 7}, {"n": "深圳新福永", "a": "深圳一区", "c": "深圳中心", "t": 7}, {"n": "深圳沙井", "a": "深圳一区", "c": "深圳中心", "t": 7}, {"n": "东莞白马", "a": "东莞一区", "c": "东莞中心", "t": 6}, {"n": "惠州大湖", "a": "惠州一区", "c": "惠州中心", "t": 6}, {"n": "河源东源县", "a": "惠州二区", "c": "惠州中心", "t": 6}, {"n": "深圳观湖", "a": "深圳一区", "c": "深圳中心", "t": 6}, {"n": "东莞虎门一部", "a": "东莞一区", "c": "东莞中心", "t": 6}, {"n": "深圳龙华", "a": "深圳一区", "c": "深圳中心", "t": 6}, {"n": "深圳银田", "a": "深圳一区", "c": "深圳中心", "t": 5}, {"n": "惠州市区", "a": "惠州一区", "c": "惠州中心", "t": 5}, {"n": "惠州惠东一部", "a": "惠州二区", "c": "惠州中心", "t": 4}, {"n": "东莞长安", "a": "东莞一区", "c": "东莞中心", "t": 4}, {"n": "深圳爱联", "a": "深圳二区", "c": "深圳中心", "t": 4}, {"n": "深圳坪地", "a": "惠州一区", "c": "深圳中心", "t": 4}, {"n": "汕尾陆丰一部", "a": "惠州二区", "c": "惠州中心", "t": 4}, {"n": "惠州博罗石湾镇", "a": "惠州一区", "c": "惠州中心", "t": 4}, {"n": "深圳布吉", "a": "深圳二区", "c": "深圳中心", "t": 4}, {"n": "东莞新寮步", "a": "东莞一区", "c": "东莞中心", "t": 4}, {"n": "深圳燕罗", "a": "深圳一区", "c": "深圳中心", "t": 3}, {"n": "深圳新宝城", "a": "深圳一区", "c": "深圳中心", "t": 3}, {"n": "深圳同乐", "a": "深圳二区", "c": "深圳中心", "t": 3}, {"n": "深圳新石岩", "a": "深圳一区", "c": "深圳中心", "t": 3}, {"n": "深圳华南城", "a": "深圳二区", "c": "深圳中心", "t": 3}, {"n": "东莞沙田", "a": "东莞一区", "c": "东莞中心", "t": 2}, {"n": "龙岗镇区", "a": "深圳二区", "c": "深圳中心", "t": 2}, {"n": "深圳月亮湾", "a": "深圳一区", "c": "深圳中心", "t": 2}, {"n": "惠州博罗一部", "a": "惠州一区", "c": "惠州中心", "t": 2}, {"n": "罗湖新秀", "a": "深圳二区", "c": "深圳中心", "t": 2}, {"n": "新罗湖渔民村", "a": "深圳二区", "c": "深圳中心", "t": 2}, {"n": "东莞凤岗镇", "a": "东莞二区", "c": "惠州中心", "t": 2}, {"n": "东莞企石", "a": "东莞二区", "c": "惠州中心", "t": 2}, {"n": "深圳新西丽", "a": "深圳一区", "c": "深圳中心", "t": 2}, {"n": "深圳新光明", "a": "深圳一区", "c": "深圳中心", "t": 2}, {"n": "深圳坪山", "a": "惠州一区", "c": "深圳中心", "t": 2}, {"n": "深圳西乡", "a": "深圳一区", "c": "深圳中心", "t": 2}, {"n": "惠州博罗二部", "a": "惠州一区", "c": "惠州中心", "t": 2}, {"n": "惠城沥林镇", "a": "惠州一区", "c": "惠州中心", "t": 2}, {"n": "惠州陈江", "a": "惠州一区", "c": "惠州中心", "t": 2}, {"n": "深圳龙华二部", "a": "深圳一区", "c": "深圳中心", "t": 2}, {"n": "东城立新", "a": "东莞一区", "c": "东莞中心", "t": 1}, {"n": "福田口岸", "a": "深圳二区", "c": "深圳中心", "t": 1}, {"n": "深圳华侨城", "a": "深圳一区", "c": "深圳中心", "t": 1}, {"n": "东莞石龙", "a": "东莞二区", "c": "惠州中心", "t": 1}, {"n": "深圳富民", "a": "深圳二区", "c": "深圳中心", "t": 1}, {"n": "汕尾", "a": "惠州二区", "c": "惠州中心", "t": 1}, {"n": "深圳红树湾", "a": "深圳一区", "c": "深圳中心", "t": 1}, {"n": "汕尾海丰县", "a": "惠州二区", "c": "惠州中心", "t": 1}, {"n": "东莞厚街", "a": "东莞一区", "c": "东莞中心", "t": 1}, {"n": "福田华强", "a": "深圳一区", "c": "深圳中心", "t": 1}, {"n": "惠州惠东二部", "a": "惠州二区", "c": "惠州中心", "t": 1}, {"n": "罗湖布心", "a": "深圳二区", "c": "深圳中心", "t": 1}, {"n": "东莞谢岗", "a": "东莞二区", "c": "惠州中心", "t": 1}, {"n": "深圳横岗", "a": "深圳二区", "c": "深圳中心", "t": 1}, {"n": "惠阳", "a": "惠州一区", "c": "惠州中心", "t": 1}, {"n": "龙岗坂田", "a": "深圳二区", "c": "深圳中心", "t": 1}, {"n": "河源紫金县", "a": "惠州二区", "c": "惠州中心", "t": 1}, {"n": "东莞石碣", "a": "东莞一区", "c": "东莞中心", "t": 1}, {"n": "深圳坑梓", "a": "惠州一区", "c": "深圳中心", "t": 1}, {"n": "东莞东坑", "a": "东莞二区", "c": "惠州中心", "t": 1}, {"n": "南山后海", "a": "深圳一区", "c": "深圳中心", "t": 1}, {"n": "惠环", "a": "惠州一区", "c": "惠州中心", "t": 1}, {"n": "东莞横沥", "a": "东莞二区", "c": "惠州中心", "t": 1}, {"n": "东莞桥头", "a": "东莞二区", "c": "惠州中心", "t": 1}, {"n": "河源", "a": "惠州二区", "c": "惠州中心", "t": 1}], "generated": "2026-12-27 09:30"}, "records": [{"d": "2026-12-26", "w": "73745208832651", "c": "东莞中心", "a": "东莞一区", "k": "东莞沙田", "n": "东莞沙田", "s": "（未匹配）", "t": "订单虚假撤销", "o": "微信小店逆向", "q": "微信小店-逆向平台客服", "e": "微信小店逆向", "p": "（未标注）", "b": "许奕", "h": 20, "sl": "20:00-22:00"}, {"d": "2026-12-26", "w": "73745196524627", "c": "惠州中心", "a": "惠州一区", "k": "惠州大亚湾", "n": "惠州大亚湾", "s": "（未匹配）", "t": "订单未规范操作", "o": "微信小程序", "q": "在线人工客服", "e": "微信小程序", "p": "（未标注）", "b": "裹裹-高菊芳", "h": 19, "sl": "18:00-20:00"}, {"d": "2026-12-26", "w": "73745159476441", "c": "深圳中心", "a": "深圳二区", "k": "龙岗镇区", "n": "龙岗镇区", "s": "彭谦诚", "t": "待取件", "o": "快宝(对总)", "q": "快宝-平台客服", "e": "快宝(对总)", "p": "（未标注）", "b": "叶美亮", "h": 18, "sl": "18:00-20:00"}, {"d": "2026-12-26", "w": "73745149282882", "c": "惠州中心", "a": "惠州二区", "k": "惠州惠东一部", "n": "惠州惠东一部", "s": "张文龙（张伟康）", "t": "待取件", "o": "淘逆半日取", "q": "语音机器人(阿里云)", "e": "淘逆半日取", "p": "（未标注）", "b": "张文龙（张伟康）", "h": 17, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73745145503106", "c": "深圳中心", "a": "深圳二区", "k": "龙岗镇区", "n": "龙岗镇区", "s": "盛平位俊锋", "t": "待取件", "o": "裹裹商家件2小时", "q": "语音机器人(阿里云)", "e": "裹裹商家件2小时", "p": "（未标注）", "b": "盛平位俊锋", "h": 15, "sl": "14:00-16:00"}, {"d": "2026-12-26", "w": "73745142859171", "c": "东莞中心", "a": "东莞一区", "k": "东莞白马", "n": "东莞白马", "s": "淘洪礼添", "t": "待取件", "o": "裹裹商家件2小时", "q": "语音机器人(阿里云)", "e": "裹裹商家件2小时", "p": "（未标注）", "b": "淘洪礼添", "h": 16, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73745141392174", "c": "深圳中心", "a": "深圳一区", "k": "深圳景华", "n": "深圳景华", "s": "（未匹配）", "t": "发件违规收费", "o": "微信小店逆向", "q": "微信小店-逆向平台客服", "e": "微信小店逆向", "p": "（未标注）", "b": "赖玉芳", "h": 18, "sl": "18:00-20:00"}, {"d": "2026-12-26", "w": "73745139118816", "c": "深圳中心", "a": "深圳一区", "k": "深圳月亮湾", "n": "深圳月亮湾", "s": "沈铭兴", "t": "态度类发件", "o": "淘逆2小时", "q": "闲鱼-平台客服", "e": "淘逆2小时", "p": "（未标注）", "b": "沈铭兴", "h": 15, "sl": "14:00-16:00"}, {"d": "2026-12-26", "w": "73745138301535", "c": "惠州中心", "a": "东莞二区", "k": "东莞塘厦镇", "n": "东莞塘厦镇", "s": "（未匹配）", "t": "发件违规收费", "o": "微信小店逆向", "q": "微信小店-逆向平台客服", "e": "微信小店逆向", "p": "（未标注）", "b": "李俊森A（冯平）", "h": 20, "sl": "20:00-22:00"}, {"d": "2026-12-26", "w": "73745137369560", "c": "东莞中心", "a": "东莞一区", "k": "东莞白马", "n": "东莞白马", "s": "龙国杰", "t": "发件违规收费", "o": "微信小程序", "q": "在线人工客服", "e": "微信小程序", "p": "（未标注）", "b": "龙国杰", "h": 15, "sl": "14:00-16:00"}, {"d": "2026-12-26", "w": "73745136136906", "c": "深圳中心", "a": "深圳一区", "k": "深圳公明", "n": "深圳公明", "s": "（未匹配）", "t": "待取件", "o": "闲鱼商家件2小时", "q": "闲鱼-平台客服", "e": "闲鱼商家件2小时", "p": "（未标注）", "b": "玉凤-杨栩", "h": 17, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73745131307833", "c": "深圳中心", "a": "深圳一区", "k": "深圳月亮湾", "n": "深圳月亮湾", "s": "（未匹配）", "t": "态度类发件", "o": "淘逆2小时", "q": "淘天-逆向平台客服", "e": "淘逆2小时", "p": "（未标注）", "b": "沈铭兴", "h": 16, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73745130340479", "c": "东莞中心", "a": "东莞一区", "k": "东城立新", "n": "东城立新", "s": "温天保", "t": "态度类发件", "o": "微信小程序", "q": "C端客户自助", "e": "微信小程序", "p": "（未标注）", "b": "温天保", "h": 13, "sl": "12:00-14:00"}, {"d": "2026-12-26", "w": "73745126343476", "c": "深圳中心", "a": "深圳一区", "k": "深圳景华", "n": "深圳景华", "s": "赖玉芳", "t": "态度类发件", "o": "淘逆2小时", "q": "淘天-逆向平台客服", "e": "淘逆2小时", "p": "（未标注）", "b": "赖玉芳", "h": 16, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73745123414431", "c": "惠州中心", "a": "惠州一区", "k": "惠州大湖", "n": "惠州大湖", "s": "上观分部-陈景生", "t": "待取件", "o": "快宝(对总)", "q": "快宝-平台客服", "e": "快宝(对总)", "p": "（未标注）", "b": "上观分部-陈景生", "h": 14, "sl": "14:00-16:00"}, {"d": "2026-12-26", "w": "73745115276160", "c": "深圳中心", "a": "深圳二区", "k": "福田口岸", "n": "福田口岸", "s": "何奕昌", "t": "待取件", "o": "微信小程序", "q": "总部客服验证", "e": "微信小程序", "p": "（未标注）", "b": "何奕昌", "h": 12, "sl": "12:00-14:00"}, {"d": "2026-12-26", "w": "73745111559310", "c": "东莞中心", "a": "东莞一区", "k": "东莞长安", "n": "东莞长安", "s": "（未匹配）", "t": "待取件", "o": "淘逆2小时", "q": "闲鱼-平台客服", "e": "淘逆2小时", "p": "（未标注）", "b": "角兴营业部-卢晓玲", "h": 15, "sl": "14:00-16:00"}, {"d": "2026-12-26", "w": "73745096966592", "c": "惠州中心", "a": "惠州一区", "k": "惠州博罗一部", "n": "惠州博罗一部", "s": "林小丽", "t": "待取件", "o": "闲鱼商家件2小时", "q": "闲鱼-平台客服", "e": "闲鱼商家件2小时", "p": "（未标注）", "b": "林小丽", "h": 15, "sl": "14:00-16:00"}, {"d": "2026-12-26", "w": "73745093848840", "c": "深圳中心", "a": "深圳一区", "k": "深圳公明", "n": "深圳公明", "s": "（未匹配）", "t": "态度类发件", "o": "淘逆2小时", "q": "淘天-逆向平台客服", "e": "淘逆2小时", "p": "（未标注）", "b": "马田小件员-王家文", "h": 14, "sl": "14:00-16:00"}, {"d": "2026-12-26", "w": "73745082164974", "c": "惠州中心", "a": "惠州二区", "k": "惠州惠东一部", "n": "惠州惠东一部", "s": "丘瑞杰（蓝健健）", "t": "待取件", "o": "淘逆半日取", "q": "语音机器人(阿里云)", "e": "淘逆半日取", "p": "（未标注）", "b": "丘瑞杰（蓝健健）", "h": 11, "sl": "10:00-12:00"}, {"d": "2026-12-26", "w": "73745076811882", "c": "深圳中心", "a": "深圳二区", "k": "深圳爱联", "n": "深圳爱联", "s": "庄坦华", "t": "待取件", "o": "裹裹商家件2小时", "q": "语音机器人(阿里云)", "e": "裹裹商家件2小时", "p": "（未标注）", "b": "庄坦华", "h": 11, "sl": "10:00-12:00"}, {"d": "2026-12-26", "w": "73745076811882", "c": "深圳中心", "a": "深圳二区", "k": "深圳爱联", "n": "深圳爱联", "s": "庄坦华", "t": "拒绝取件", "o": "裹裹商家件2小时", "q": "C端客户自助", "e": "裹裹商家件2小时", "p": "（未标注）", "b": "庄坦华", "h": 11, "sl": "10:00-12:00"}, {"d": "2026-12-26", "w": "73745076811882", "c": "深圳中心", "a": "深圳二区", "k": "深圳爱联", "n": "深圳爱联", "s": "庄坦华", "t": "态度类发件", "o": "裹裹商家件2小时", "q": "C端客户自助", "e": "裹裹商家件2小时", "p": "（未标注）", "b": "庄坦华", "h": 11, "sl": "10:00-12:00"}, {"d": "2026-12-26", "w": "73745075615478", "c": "惠州中心", "a": "东莞二区", "k": "东莞大朗", "n": "东莞大朗", "s": "苏乙", "t": "待取件", "o": "快宝(对总)", "q": "快宝-平台客服", "e": "快宝(对总)", "p": "（未标注）", "b": "苏乙", "h": 12, "sl": "12:00-14:00"}, {"d": "2026-12-26", "w": "73745072168289", "c": "惠州中心", "a": "惠州一区", "k": "惠州大亚湾", "n": "惠州大亚湾", "s": "裹裹-王家俊", "t": "订单虚假取件", "o": "淘逆2小时", "q": "淘天-逆向平台客服", "e": "淘逆2小时", "p": "（未标注）", "b": "裹裹-王家俊", "h": 19, "sl": "18:00-20:00"}, {"d": "2026-12-26", "w": "73745069627579", "c": "深圳中心", "a": "深圳一区", "k": "深圳华侨城", "n": "深圳华侨城", "s": "（未匹配）", "t": "态度类发件", "o": "淘逆2小时", "q": "淘天-逆向平台客服", "e": "淘逆2小时", "p": "（未标注）", "b": "黄强", "h": 12, "sl": "12:00-14:00"}, {"d": "2026-12-26", "w": "73745066077352", "c": "惠州中心", "a": "东莞二区", "k": "东莞常平", "n": "东莞常平", "s": "（未匹配）", "t": "待取件", "o": "淘逆2小时", "q": "淘天-逆向平台客服", "e": "淘逆2小时", "p": "（未标注）", "b": "专职-武晓旭", "h": 14, "sl": "14:00-16:00"}, {"d": "2026-12-26", "w": "73745055281791", "c": "深圳中心", "a": "深圳二区", "k": "罗湖新秀", "n": "罗湖新秀", "s": "（未匹配）", "t": "待取件", "o": "淘逆2小时", "q": "淘天-逆向平台客服", "e": "淘逆2小时", "p": "（未标注）", "b": "柯学林（专收）", "h": 10, "sl": "10:00-12:00"}, {"d": "2026-12-26", "w": "73745054329799", "c": "深圳中心", "a": "深圳一区", "k": "深圳新福永", "n": "深圳新福永", "s": "（未匹配）", "t": "待取件", "o": "淘逆2小时", "q": "淘天-逆向平台客服", "e": "淘逆2小时", "p": "（未标注）", "b": "桥头李鹿豪", "h": 12, "sl": "12:00-14:00"}, {"d": "2026-12-26", "w": "73745053781923", "c": "深圳中心", "a": "深圳二区", "k": "深圳爱联", "n": "深圳爱联", "s": "鲁平利", "t": "态度类发件", "o": "淘逆2小时", "q": "淘天-逆向平台客服", "e": "淘逆2小时", "p": "（未标注）", "b": "鲁平利", "h": 9, "sl": "08:00-10:00"}, {"d": "2026-12-26", "w": "73745047812706", "c": "惠州中心", "a": "东莞二区", "k": "东莞石龙", "n": "东莞石龙", "s": "李智聪", "t": "待取件", "o": "快宝(对总)", "q": "快宝-平台客服", "e": "快宝(对总)", "p": "（未标注）", "b": "李智聪", "h": 10, "sl": "10:00-12:00"}, {"d": "2026-12-26", "w": "73745045111094", "c": "惠州中心", "a": "惠州一区", "k": "惠州大亚湾", "n": "惠州大亚湾", "s": "（未匹配）", "t": "待取件", "o": "闲鱼商家件2小时", "q": "闲鱼-平台客服", "e": "闲鱼商家件2小时", "p": "（未标注）", "b": "徐小兰", "h": 11, "sl": "10:00-12:00"}, {"d": "2026-12-26", "w": "73745040645010", "c": "深圳中心", "a": "惠州一区", "k": "深圳坪地", "n": "深圳坪地", "s": "业务揽派承包区-曹孟", "t": "发件违规收费", "o": "微信小店逆向", "q": "微信小店-逆向平台客服", "e": "微信小店逆向", "p": "（未标注）", "b": "业务揽派承包区-曹孟", "h": 10, "sl": "10:00-12:00"}, {"d": "2026-12-26", "w": "73745023250256", "c": "深圳中心", "a": "深圳二区", "k": "深圳富民", "n": "深圳富民", "s": "林宇俊", "t": "发件违规收费", "o": "微信小店逆向", "q": "微信小店-逆向平台客服", "e": "微信小店逆向", "p": "（未标注）", "b": "林宇俊", "h": 10, "sl": "10:00-12:00"}, {"d": "2026-12-26", "w": "73745008510759", "c": "深圳中心", "a": "深圳二区", "k": "新罗湖渔民村", "n": "新罗湖渔民村", "s": "（未匹配）", "t": "态度类发件", "o": "小红书逆向2小时", "q": "小红书-逆向平台客服", "e": "小红书逆向2小时", "p": "（未标注）", "b": "张帆", "h": 17, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73745007949782", "c": "惠州中心", "a": "惠州二区", "k": "河源东源县", "n": "河源东源县", "s": "徐洞肖盛腾", "t": "待取件", "o": "快宝(对总)", "q": "快宝-平台客服", "e": "快宝(对总)", "p": "（未标注）", "b": "徐洞肖盛腾", "h": 14, "sl": "14:00-16:00"}, {"d": "2026-12-26", "w": "73745007114000", "c": "惠州中心", "a": "东莞二区", "k": "东莞凤岗镇", "n": "东莞凤岗镇", "s": "（未匹配）", "t": "态度类发件", "o": "微信小店逆向", "q": "微信小店-逆向平台客服", "e": "微信小店逆向", "p": "（未标注）", "b": "李国立", "h": 17, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73745003357236", "c": "惠州中心", "a": "东莞二区", "k": "东莞凤岗镇", "n": "东莞凤岗镇", "s": "李海彬", "t": "发件违规收费", "o": "微信小店逆向", "q": "微信小店-逆向平台客服", "e": "微信小店逆向", "p": "（未标注）", "b": "匡奇胜", "h": 14, "sl": "14:00-16:00"}, {"d": "2026-12-26", "w": "73744998795824", "c": "深圳中心", "a": "深圳一区", "k": "深圳观湖", "n": "深圳观湖", "s": "客服组宋海燕", "t": "取件超时", "o": "京东逆向", "q": "语音机器人(阿里云)", "e": "京东逆向", "p": "（未标注）", "b": "A67张宝欢观兰", "h": 19, "sl": "18:00-20:00"}, {"d": "2026-12-26", "w": "73744991697270", "c": "惠州中心", "a": "东莞二区", "k": "东莞企石", "n": "东莞企石", "s": "邱志博", "t": "取件超时", "o": "微信小店逆向", "q": "微信小店-逆向平台客服", "e": "微信小店逆向", "p": "（未标注）", "b": "邱志博", "h": 11, "sl": "10:00-12:00"}, {"d": "2026-12-26", "w": "73744978398450", "c": "深圳中心", "a": "深圳一区", "k": "深圳银田", "n": "深圳银田", "s": "互联网刘亚林", "t": "待取件", "o": "快宝(对总)", "q": "快宝-平台客服", "e": "快宝(对总)", "p": "（未标注）", "b": "麻布廖泽华（麻布闫国锋）", "h": 23, "sl": "22:00-24:00"}, {"d": "2026-12-26", "w": "73744968948013", "c": "深圳中心", "a": "深圳二区", "k": "罗湖新秀", "n": "罗湖新秀", "s": "黄培贤", "t": "订单未规范操作", "o": "微信小程序", "q": "在线人工客服", "e": "微信小程序", "p": "（未标注）", "b": "黄培贤", "h": 18, "sl": "18:00-20:00"}, {"d": "2026-12-26", "w": "73744965974748", "c": "惠州中心", "a": "惠州二区", "k": "河源东源县", "n": "东源顺天镇", "s": "赖淑瑶", "t": "发件违规收费", "o": "微信小店逆向", "q": "微信小店-逆向平台客服", "e": "微信小店逆向", "p": "（未标注）", "b": "顺天乡镇中通梁志聪", "h": 16, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73744957840946", "c": "深圳中心", "a": "深圳一区", "k": "深圳燕罗", "n": "深圳燕罗", "s": "李云", "t": "发件违规收费", "o": "小红书逆向2小时", "q": "小红书-逆向平台客服", "e": "小红书逆向2小时", "p": "（未标注）", "b": "李云", "h": 10, "sl": "10:00-12:00"}, {"d": "2026-12-26", "w": "73744946933605", "c": "深圳中心", "a": "深圳一区", "k": "深圳公明", "n": "深圳公明", "s": "（未匹配）", "t": "态度类发件", "o": "淘逆2小时", "q": "淘天-逆向平台客服", "e": "淘逆2小时", "p": "（未标注）", "b": "马田业务员-刘维", "h": 18, "sl": "18:00-20:00"}, {"d": "2026-12-26", "w": "73744944798603", "c": "惠州中心", "a": "惠州二区", "k": "汕尾", "n": "汕尾", "s": "（未匹配）", "t": "态度类发件", "o": "淘逆2小时", "q": "淘天-逆向平台客服", "e": "淘逆2小时", "p": "（未标注）", "b": "黄嘉孝（红草收件）", "h": 18, "sl": "18:00-20:00"}, {"d": "2026-12-26", "w": "73744938868790", "c": "惠州中心", "a": "惠州二区", "k": "汕尾陆丰一部", "n": "汕尾陆丰一部", "s": "东海神冲陈启得D", "t": "态度类发件", "o": "微信小程序", "q": "在线机器人", "e": "微信小程序", "p": "发件环节", "b": "东海神冲陈启得D", "h": 17, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73744932174028", "c": "深圳中心", "a": "深圳一区", "k": "深圳公明", "n": "深圳公明", "s": "（未匹配）", "t": "态度类发件", "o": "淘逆2小时", "q": "淘天-逆向平台客服", "e": "淘逆2小时", "p": "（未标注）", "b": "明湖业务员-李佳琪", "h": 19, "sl": "18:00-20:00"}, {"d": "2026-12-26", "w": "73744898214791", "c": "深圳中心", "a": "深圳一区", "k": "深圳新宝城", "n": "深圳新宝城", "s": "（未匹配）", "t": "订单虚假撤销", "o": "微信小程序", "q": "C端客户自助", "e": "微信小程序", "p": "（未标注）", "b": "王辉", "h": 10, "sl": "10:00-12:00"}, {"d": "2026-12-26", "w": "73744896453234", "c": "深圳中心", "a": "深圳一区", "k": "深圳红树湾", "n": "深圳红树湾", "s": "顾迎迎", "t": "取件超时", "o": "小红书逆向2小时", "q": "小红书-逆向平台客服", "e": "小红书逆向2小时", "p": "（未标注）", "b": "顾迎迎", "h": 0, "sl": "00:00-02:00"}, {"d": "2026-12-26", "w": "73744891476315", "c": "惠州中心", "a": "惠州一区", "k": "惠州市区", "n": "惠州市区", "s": "（未匹配）", "t": "取件超时", "o": "字节逆向", "q": "字节-逆向平台客服", "e": "字节逆向", "p": "（未标注）", "b": "叶益-蔡伟康", "h": 15, "sl": "14:00-16:00"}, {"d": "2026-12-26", "w": "73744890914745", "c": "深圳中心", "a": "深圳一区", "k": "深圳燕罗", "n": "深圳燕罗", "s": "（未匹配）", "t": "取件超时", "o": "快宝(对总)", "q": "快宝-平台客服", "e": "快宝(对总)", "p": "（未标注）", "b": "李成海", "h": 18, "sl": "18:00-20:00"}, {"d": "2026-12-26", "w": "73744885574386", "c": "深圳中心", "a": "深圳一区", "k": "深圳新西丽", "n": "深圳新西丽", "s": "（未匹配）", "t": "取件超时", "o": "裹裹商家件2小时", "q": "语音机器人(阿里云)", "e": "裹裹商家件2小时", "p": "（未标注）", "b": "代华腾", "h": 20, "sl": "20:00-22:00"}, {"d": "2026-12-26", "w": "73744884042703", "c": "深圳中心", "a": "深圳一区", "k": "深圳新光明", "n": "深圳新光明", "s": "汪阳专职收件", "t": "发件求助", "o": "微信小程序", "q": "C端客户自助", "e": "微信小程序", "p": "发件环节", "b": "汪阳专职收件", "h": 19, "sl": "18:00-20:00"}, {"d": "2026-12-26", "w": "73744883226691", "c": "深圳中心", "a": "深圳二区", "k": "深圳同乐", "n": "深圳同乐", "s": "（未匹配）", "t": "待取件", "o": "裹裹商家件2小时", "q": "语音机器人(阿里云)", "e": "裹裹商家件2小时", "p": "（未标注）", "b": "朱礼城", "h": 20, "sl": "20:00-22:00"}, {"d": "2026-12-26", "w": "73744882347735", "c": "惠州中心", "a": "惠州一区", "k": "惠州大亚湾", "n": "惠州大亚湾", "s": "（未匹配）", "t": "待取件", "o": "闲鱼商家件2小时", "q": "闲鱼-平台客服", "e": "闲鱼商家件2小时", "p": "（未标注）", "b": "徐小兰", "h": 11, "sl": "10:00-12:00"}, {"d": "2026-12-26", "w": "73744875163284", "c": "惠州中心", "a": "惠州二区", "k": "汕尾海丰县", "n": "汕尾海丰县", "s": "市场部霖<刘鸿霖>", "t": "取件超时", "o": "裹裹商家件2小时", "q": "语音机器人(阿里云)", "e": "裹裹商家件2小时", "p": "（未标注）", "b": "市场部霖<刘鸿霖>", "h": 13, "sl": "12:00-14:00"}, {"d": "2026-12-26", "w": "73744869261710", "c": "东莞中心", "a": "东莞一区", "k": "东莞白马", "n": "东莞白马", "s": "（未匹配）", "t": "待取件", "o": "淘逆半日取", "q": "淘天-逆向平台客服", "e": "淘逆半日取", "p": "（未标注）", "b": "淘何宏秋", "h": 16, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73744866558236", "c": "东莞中心", "a": "东莞一区", "k": "东莞厚街", "n": "东莞厚街", "s": "何令<何国玲>", "t": "待取件", "o": "裹裹商家件2小时", "q": "语音机器人(阿里云)", "e": "裹裹商家件2小时", "p": "（未标注）", "b": "何令<何国玲>", "h": 18, "sl": "18:00-20:00"}, {"d": "2026-12-26", "w": "73744850854785", "c": "深圳中心", "a": "深圳一区", "k": "深圳新福永", "n": "深圳新福永", "s": "（未匹配）", "t": "待取件", "o": "淘逆2小时", "q": "闲鱼-平台客服", "e": "淘逆2小时", "p": "（未标注）", "b": "兴围黄苇", "h": 19, "sl": "18:00-20:00"}, {"d": "2026-12-26", "w": "73744843877471", "c": "东莞中心", "a": "东莞一区", "k": "东莞大岭山", "n": "东莞大岭山", "s": "（未匹配）", "t": "态度类发件", "o": "字节逆向", "q": "字节-逆向平台客服", "e": "字节逆向", "p": "（未标注）", "b": "字节邓朱武", "h": 13, "sl": "12:00-14:00"}, {"d": "2026-12-26", "w": "73744832953913", "c": "东莞中心", "a": "东莞一区", "k": "东莞虎门一部", "n": "东莞虎门一部", "s": "K邓进源", "t": "取件超时", "o": "字节逆向", "q": "字节-逆向平台客服", "e": "字节逆向", "p": "（未标注）", "b": "廖子进-毛龙杰", "h": 13, "sl": "12:00-14:00"}, {"d": "2026-12-26", "w": "73744822889496", "c": "东莞中心", "a": "东莞一区", "k": "东莞虎门一部", "n": "东莞虎门一部", "s": "专职李泱颖", "t": "取件超时", "o": "字节逆向", "q": "字节-逆向平台客服", "e": "字节逆向", "p": "（未标注）", "b": "专职李泱颖", "h": 15, "sl": "14:00-16:00"}, {"d": "2026-12-26", "w": "73744822066195", "c": "东莞中心", "a": "东莞一区", "k": "东莞大岭山", "n": "东莞大岭山", "s": "C邓东云", "t": "取件超时", "o": "字节逆向", "q": "字节-逆向平台客服", "e": "字节逆向", "p": "（未标注）", "b": "字节王加羊10D、6D", "h": 14, "sl": "14:00-16:00"}, {"d": "2026-12-26", "w": "73744810192582", "c": "东莞中心", "a": "东莞一区", "k": "东莞虎门一部", "n": "东莞虎门一部", "s": "虎门发件一部", "t": "取件超时", "o": "字节逆向", "q": "字节-逆向平台客服", "e": "字节逆向", "p": "（未标注）", "b": "专职刘理鹏", "h": 17, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73744799720094", "c": "深圳中心", "a": "深圳一区", "k": "福田华强", "n": "福田华强", "s": "（未匹配）", "t": "取件超时", "o": "快宝(对总)", "q": "快宝-平台客服", "e": "快宝(对总)", "p": "（未标注）", "b": "陈志飞", "h": 23, "sl": "22:00-24:00"}, {"d": "2026-12-26", "w": "73744799060578", "c": "深圳中心", "a": "深圳一区", "k": "深圳新宝城", "n": "深圳新宝城", "s": "杜聪锋操作", "t": "发件违规收费", "o": "微信小程序", "q": "95人工客服", "e": "微信小程序", "p": "签收环节", "b": "林望杰", "h": 12, "sl": "12:00-14:00"}, {"d": "2026-12-26", "w": "73744765948916", "c": "惠州中心", "a": "东莞二区", "k": "东莞常平", "n": "东莞常平", "s": "（未匹配）", "t": "取件超时", "o": "字节逆向", "q": "字节-逆向平台客服", "e": "字节逆向", "p": "（未标注）", "b": "专职机动-曾佳晨", "h": 17, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73744763678394", "c": "惠州中心", "a": "惠州一区", "k": "惠州博罗一部", "n": "惠州博罗一部", "s": "（未匹配）", "t": "态度类发件", "o": "字节逆向", "q": "字节-逆向平台客服", "e": "字节逆向", "p": "（未标注）", "b": "李建忠", "h": 17, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73744737178418", "c": "深圳中心", "a": "惠州一区", "k": "深圳坪山", "n": "深圳坪山", "s": "雷振龙", "t": "态度类发件", "o": "字节逆向", "q": "字节-逆向平台客服", "e": "字节逆向", "p": "（未标注）", "b": "雷振龙", "h": 15, "sl": "14:00-16:00"}, {"d": "2026-12-26", "w": "73744724312551", "c": "惠州中心", "a": "惠州一区", "k": "惠州大湖", "n": "惠州大湖", "s": "刘东阳", "t": "订单虚假改约", "o": "字节逆向", "q": "字节-逆向平台客服", "e": "字节逆向", "p": "（未标注）", "b": "马安老区分部<董亚南>", "h": 17, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73744719822222", "c": "惠州中心", "a": "惠州二区", "k": "惠州惠东二部", "n": "惠州惠东二部", "s": "陈建军", "t": "订单虚假改约", "o": "字节逆向", "q": "字节-逆向平台客服", "e": "字节逆向", "p": "（未标注）", "b": "陈建军", "h": 15, "sl": "14:00-16:00"}, {"d": "2026-12-26", "w": "73744708205301", "c": "惠州中心", "a": "惠州一区", "k": "惠州市区", "n": "惠州市区", "s": "（未匹配）", "t": "待取件", "o": "淘逆2小时", "q": "闲鱼-平台客服", "e": "淘逆2小时", "p": "（未标注）", "b": "叶益-蔡伟康", "h": 18, "sl": "18:00-20:00"}, {"d": "2026-12-26", "w": "73744706829866", "c": "深圳中心", "a": "深圳二区", "k": "罗湖布心", "n": "罗湖布心", "s": "王俊杰", "t": "发件求助", "o": "微信小程序", "q": "C端客户自助", "e": "微信小程序", "p": "发件环节", "b": "王俊杰", "h": 23, "sl": "22:00-24:00"}, {"d": "2026-12-26", "w": "73744696614942", "c": "惠州中心", "a": "惠州一区", "k": "惠州博罗石湾镇", "n": "惠州博罗石湾镇", "s": "龙湾分部-黄巧安", "t": "取件超时", "o": "字节逆向", "q": "字节-逆向平台客服", "e": "字节逆向", "p": "（未标注）", "b": "龙湾分部-黄巧安", "h": 9, "sl": "08:00-10:00"}, {"d": "2026-12-26", "w": "73744696449025", "c": "惠州中心", "a": "惠州一区", "k": "惠州博罗石湾镇", "n": "惠州博罗石湾镇", "s": "龙湾分部-黄巧安", "t": "取件超时", "o": "字节逆向", "q": "字节-逆向平台客服", "e": "字节逆向", "p": "（未标注）", "b": "龙湾分部-黄巧安", "h": 9, "sl": "08:00-10:00"}, {"d": "2026-12-26", "w": "73744695959331", "c": "惠州中心", "a": "惠州一区", "k": "惠州博罗石湾镇", "n": "惠州博罗石湾镇", "s": "龙湾分部-黄巧安", "t": "取件超时", "o": "字节逆向", "q": "字节-逆向平台客服", "e": "字节逆向", "p": "（未标注）", "b": "龙湾分部-黄巧安", "h": 9, "sl": "08:00-10:00"}, {"d": "2026-12-26", "w": "73744683834265", "c": "深圳中心", "a": "深圳一区", "k": "深圳西乡", "n": "深圳西乡", "s": "凤凰岗多多王增香", "t": "态度类发件", "o": "字节逆向", "q": "字节-逆向平台客服", "e": "字节逆向", "p": "（未标注）", "b": "凤凰岗多多王增香", "h": 12, "sl": "12:00-14:00"}, {"d": "2026-12-26", "w": "73744678106236", "c": "东莞中心", "a": "东莞一区", "k": "东莞大岭山", "n": "东莞大岭山", "s": "10K廖康", "t": "发件求助", "o": "微信小程序", "q": "在线机器人", "e": "微信小程序", "p": "发件环节", "b": "10K廖康", "h": 16, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73744676238146", "c": "深圳中心", "a": "深圳二区", "k": "深圳布吉", "n": "深圳布吉", "s": "刘远飞", "t": "态度类发件", "o": "字节逆向", "q": "字节-逆向平台客服", "e": "字节逆向", "p": "（未标注）", "b": "刘远飞", "h": 19, "sl": "18:00-20:00"}, {"d": "2026-12-26", "w": "73744639858129", "c": "惠州中心", "a": "惠州一区", "k": "惠州大湖", "n": "惠州大湖", "s": "（未匹配）", "t": "态度类发件", "o": "字节逆向", "q": "字节-逆向平台客服", "e": "字节逆向", "p": "（未标注）", "b": "马安老区分部<董亚南>", "h": 13, "sl": "12:00-14:00"}, {"d": "2026-12-26", "w": "73744617824696", "c": "东莞中心", "a": "东莞一区", "k": "东莞大岭山", "n": "东莞大岭山", "s": "12E黎宏辉", "t": "订单虚假改约", "o": "字节逆向", "q": "字节-逆向平台客服", "e": "字节逆向", "p": "（未标注）", "b": "12E黎宏辉", "h": 13, "sl": "12:00-14:00"}, {"d": "2026-12-26", "w": "73744613499483", "c": "东莞中心", "a": "东莞一区", "k": "东莞白马", "n": "东莞白马", "s": "袁进", "t": "取件超时", "o": "字节逆向", "q": "字节-逆向平台客服", "e": "字节逆向", "p": "（未标注）", "b": "袁进", "h": 18, "sl": "18:00-20:00"}, {"d": "2026-12-26", "w": "73744603691771", "c": "惠州中心", "a": "东莞二区", "k": "东莞谢岗", "n": "东莞谢岗", "s": "张万银", "t": "取件超时", "o": "字节逆向", "q": "字节-逆向平台客服", "e": "字节逆向", "p": "（未标注）", "b": "庄瑜清", "h": 15, "sl": "14:00-16:00"}, {"d": "2026-12-26", "w": "73744596833734", "c": "惠州中心", "a": "惠州一区", "k": "惠州博罗二部", "n": "惠州博罗二部", "s": "客服田淑莲", "t": "订单虚假改约", "o": "字节逆向", "q": "字节-逆向平台客服", "e": "字节逆向", "p": "（未标注）", "b": "Y禾山谭志华", "h": 16, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73744591853183", "c": "深圳中心", "a": "深圳二区", "k": "深圳横岗", "n": "深圳横岗", "s": "卢镇刚", "t": "订单虚假改约", "o": "字节逆向", "q": "字节-逆向平台客服", "e": "字节逆向", "p": "（未标注）", "b": "卢镇刚", "h": 18, "sl": "18:00-20:00"}, {"d": "2026-12-26", "w": "73744588407216", "c": "东莞中心", "a": "东莞一区", "k": "东莞新寮步", "n": "东莞新寮步", "s": "钟清洪", "t": "态度类发件", "o": "字节逆向", "q": "字节-逆向平台客服", "e": "字节逆向", "p": "（未标注）", "b": "钟清洪", "h": 15, "sl": "14:00-16:00"}, {"d": "2026-12-26", "w": "73744552625004", "c": "惠州中心", "a": "惠州一区", "k": "惠州市区", "n": "惠州市区", "s": "（未匹配）", "t": "态度类发件", "o": "字节逆向", "q": "字节-逆向平台客服", "e": "字节逆向", "p": "（未标注）", "b": "叶益-蔡伟康", "h": 17, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73744536977988", "c": "深圳中心", "a": "深圳二区", "k": "新罗湖渔民村", "n": "新罗湖渔民村", "s": "吴兴洲", "t": "发件求助", "o": "微信小程序", "q": "语音机器人(阿里云)", "e": "微信小程序", "p": "发件环节", "b": "吴兴洲", "h": 16, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73744490725460", "c": "惠州中心", "a": "惠州一区", "k": "惠州大湖", "n": "惠州大湖", "s": "青塘分部-潘金文", "t": "发件求助", "o": "微信小程序", "q": "在线机器人", "e": "微信小程序", "p": "发件环节", "b": "青塘分部-潘金文", "h": 10, "sl": "10:00-12:00"}, {"d": "2026-12-26", "w": "73744483702639", "c": "深圳中心", "a": "深圳二区", "k": "深圳布吉", "n": "深圳布吉", "s": "刘远飞", "t": "订单未规范操作", "o": "字节逆向", "q": "字节-逆向平台客服", "e": "字节逆向", "p": "发件环节", "b": "刘远飞", "h": 23, "sl": "22:00-24:00"}, {"d": "2026-12-26", "w": "73744481921538", "c": "惠州中心", "a": "惠州一区", "k": "惠州市区", "n": "惠州市区", "s": "肖丽花", "t": "态度类发件", "o": "字节逆向", "q": "字节-逆向平台客服", "e": "字节逆向", "p": "（未标注）", "b": "叶益-蔡伟康", "h": 15, "sl": "14:00-16:00"}, {"d": "2026-12-26", "w": "73744461956350", "c": "深圳中心", "a": "深圳一区", "k": "深圳公明", "n": "深圳公明", "s": "深圳公明<张德荣>", "t": "态度类发件", "o": "淘逆2小时", "q": "淘天-逆向平台客服", "e": "淘逆2小时", "p": "发件环节", "b": "明湖陈俊", "h": 17, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73744438333588", "c": "东莞中心", "a": "东莞一区", "k": "东莞新寮步", "n": "东莞新寮步", "s": "潘建年", "t": "订单未规范操作", "o": "微信小店逆向", "q": "微信小店-逆向平台客服", "e": "微信小店逆向", "p": "（未标注）", "b": "潘建年", "h": 18, "sl": "18:00-20:00"}, {"d": "2026-12-26", "w": "73744387626656", "c": "深圳中心", "a": "深圳二区", "k": "深圳同乐", "n": "深圳同乐", "s": "张召生Ð07", "t": "态度类发件", "o": "字节逆向", "q": "字节-逆向平台客服", "e": "字节逆向", "p": "（未标注）", "b": "张召生Ð07", "h": 20, "sl": "20:00-22:00"}, {"d": "2026-12-26", "w": "73744337928223", "c": "惠州中心", "a": "东莞二区", "k": "东莞塘厦镇", "n": "东莞塘厦镇", "s": "（未匹配）", "t": "态度类发件", "o": "淘逆2小时", "q": "淘天-逆向平台客服", "e": "淘逆2小时", "p": "（未标注）", "b": "何丽苹", "h": 18, "sl": "18:00-20:00"}, {"d": "2026-12-26", "w": "73744310545118", "c": "东莞中心", "a": "东莞一区", "k": "东莞大岭山", "n": "东莞大岭山", "s": "C邓东云", "t": "发件求助", "o": "微信小程序", "q": "C端客户自助", "e": "微信小程序", "p": "发件环节", "b": "字节邓金财7B", "h": 14, "sl": "14:00-16:00"}, {"d": "2026-12-26", "w": "73744300389572", "c": "东莞中心", "a": "东莞一区", "k": "东莞长安", "n": "东莞长安", "s": "禾凤围营业部-王振", "t": "发件求助", "o": "淘逆半日取", "q": "95人工客服", "e": "淘逆半日取", "p": "发件环节", "b": "禾凤围营业部-王振", "h": 8, "sl": "08:00-10:00"}, {"d": "2026-12-26", "w": "73744289308755", "c": "深圳中心", "a": "深圳二区", "k": "深圳布吉", "n": "深圳布吉", "s": "唐玉林", "t": "态度类发件", "o": "微信小程序", "q": "C端客户自助", "e": "微信小程序", "p": "中转环节", "b": "唐玉林", "h": 22, "sl": "22:00-24:00"}, {"d": "2026-12-26", "w": "73744222530134", "c": "深圳中心", "a": "深圳二区", "k": "深圳布吉", "n": "深圳布吉", "s": "杨坤", "t": "发件求助", "o": "微信小店逆向", "q": "微信小店-逆向平台客服", "e": "微信小店逆向", "p": "发件环节", "b": "杨坤", "h": 14, "sl": "14:00-16:00"}, {"d": "2026-12-26", "w": "73744210748346", "c": "东莞中心", "a": "东莞一区", "k": "东莞长安", "n": "东莞长安", "s": "万达营业部-陈林权", "t": "发件违规收费", "o": "微信小店逆向", "q": "微信小店-逆向平台客服", "e": "微信小店逆向", "p": "派件环节", "b": "万达营业部-陈林权", "h": 10, "sl": "10:00-12:00"}, {"d": "2026-12-26", "w": "73744159520348", "c": "东莞中心", "a": "东莞一区", "k": "东莞大岭山", "n": "东莞大岭山", "s": "C邓东云", "t": "发件求助", "o": "微信小程序", "q": "C端客户自助", "e": "微信小程序", "p": "发件环节", "b": "字节王加羊10D、6D", "h": 10, "sl": "10:00-12:00"}, {"d": "2026-12-26", "w": "73744143577367", "c": "惠州中心", "a": "东莞二区", "k": "东莞大朗", "n": "东莞大朗", "s": "杨嘉威（门）", "t": "发件违规收费", "o": "微信小程序", "q": "C端客户自助", "e": "微信小程序", "p": "签收环节", "b": "杨嘉威（门）", "h": 13, "sl": "12:00-14:00"}, {"d": "2026-12-26", "w": "73744125496682", "c": "深圳中心", "a": "深圳一区", "k": "深圳观湖", "n": "深圳观湖", "s": "客服组宋海燕", "t": "问题件求助", "o": "微信小程序", "q": "C端客户自助", "e": "微信小程序", "p": "发件环节", "b": "F04何海堂观湖", "h": 17, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73744088814368", "c": "深圳中心", "a": "深圳一区", "k": "深圳龙华", "n": "深圳龙华", "s": "蔡木建-字节逆向A", "t": "发件求助", "o": "微信小程序", "q": "在线机器人", "e": "微信小程序", "p": "发件环节", "b": "蔡木建-字节逆向A", "h": 10, "sl": "10:00-12:00"}, {"d": "2026-12-26", "w": "73744085779778", "c": "惠州中心", "a": "东莞二区", "k": "东莞常平", "n": "东莞常平", "s": "主管（雷军）", "t": "发件求助", "o": "淘逆2小时", "q": "淘天-逆向平台客服", "e": "淘逆2小时", "p": "发件环节", "b": "专职-黄华标", "h": 18, "sl": "18:00-20:00"}, {"d": "2026-12-26", "w": "73744076096243", "c": "深圳中心", "a": "深圳一区", "k": "深圳新宝城", "n": "深圳新宝城", "s": "赵天荣", "t": "态度类发件", "o": "微信小程序", "q": "在线机器人", "e": "微信小程序", "p": "签收环节", "b": "赵天荣", "h": 20, "sl": "20:00-22:00"}, {"d": "2026-12-26", "w": "73744034573294", "c": "东莞中心", "a": "东莞一区", "k": "东莞白马", "n": "东莞白马", "s": "余浪涛", "t": "发件求助", "o": "淘逆半日取", "q": "客户智能AI自助", "e": "淘逆半日取", "p": "发件环节", "b": "西遇<郭裕兰>", "h": 17, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73743905137361", "c": "惠州中心", "a": "惠州一区", "k": "惠阳", "n": "惠阳", "s": "三和三部<殷均鹏>", "t": "发件求助", "o": "闲鱼商家件2小时", "q": "闲鱼-平台客服", "e": "闲鱼商家件2小时", "p": "发件环节", "b": "三和三部<殷均鹏>", "h": 9, "sl": "08:00-10:00"}, {"d": "2026-12-26", "w": "73743901045121", "c": "惠州中心", "a": "惠州一区", "k": "惠州大亚湾", "n": "惠州大亚湾", "s": "裹裹-吴张涛", "t": "发件求助", "o": "淘逆半日取", "q": "语音机器人(阿里云)", "e": "淘逆半日取", "p": "发件环节", "b": "裹裹-吴张涛", "h": 9, "sl": "08:00-10:00"}, {"d": "2026-12-26", "w": "73743866124378", "c": "惠州中心", "a": "惠州一区", "k": "惠州大亚湾", "n": "惠州大亚湾", "s": "周绘春", "t": "发件求助", "o": "淘逆半日取", "q": "语音机器人(阿里云)", "e": "淘逆半日取", "p": "发件环节", "b": "裹裹-张俊耀", "h": 13, "sl": "12:00-14:00"}, {"d": "2026-12-26", "w": "73743844812703", "c": "惠州中心", "a": "惠州一区", "k": "惠州大亚湾", "n": "惠州大亚湾", "s": "贺爱香", "t": "发件求助", "o": "京东逆向", "q": "语音机器人(阿里云)", "e": "京东逆向", "p": "发件环节", "b": "裹裹-罗世界", "h": 9, "sl": "08:00-10:00"}, {"d": "2026-12-26", "w": "73743824982175", "c": "深圳中心", "a": "深圳一区", "k": "深圳新福永", "n": "深圳新福永", "s": "客服一", "t": "发件求助", "o": "裹裹商家件2小时", "q": "客户智能AI自助", "e": "裹裹商家件2小时", "p": "发件环节", "b": "兴围赵恒", "h": 17, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73743822597323", "c": "惠州中心", "a": "东莞二区", "k": "东莞常平", "n": "东莞常平", "s": "主管（雷军）", "t": "发件求助", "o": "淘逆半日取", "q": "客户智能AI自助", "e": "淘逆半日取", "p": "发件环节", "b": "淘逆-杨福聪", "h": 19, "sl": "18:00-20:00"}, {"d": "2026-12-26", "w": "73743732541696", "c": "东莞中心", "a": "东莞一区", "k": "东莞沙田", "n": "东莞沙田", "s": "（未匹配）", "t": "待取件", "o": "闲鱼商家件2小时", "q": "闲鱼-平台客服", "e": "闲鱼商家件2小时", "p": "（未标注）", "b": "陈建豪", "h": 19, "sl": "18:00-20:00"}, {"d": "2026-12-26", "w": "73743622384701", "c": "惠州中心", "a": "东莞二区", "k": "东莞大朗", "n": "东莞大朗", "s": "欧阳玉行（收）", "t": "态度类发件", "o": "字节逆向", "q": "字节-逆向平台客服", "e": "字节逆向", "p": "签收环节", "b": "欧阳玉行（收）", "h": 7, "sl": "06:00-08:00"}, {"d": "2026-12-26", "w": "73743469742181", "c": "东莞中心", "a": "东莞一区", "k": "东莞长安", "n": "东莞长安", "s": "德隆路营业部-何佳成", "t": "发件求助", "o": "淘逆半日取", "q": "95人工客服", "e": "淘逆半日取", "p": "发件环节", "b": "德隆路营业部-何佳成", "h": 15, "sl": "14:00-16:00"}, {"d": "2026-12-26", "w": "73743271592269", "c": "深圳中心", "a": "深圳二区", "k": "龙岗坂田", "n": "龙岗坂田", "s": "罗勇", "t": "问题件求助", "o": "支付宝小程序", "q": "客户智能AI自助", "e": "支付宝小程序", "p": "发件环节", "b": "罗勇", "h": 12, "sl": "12:00-14:00"}, {"d": "2026-12-26", "w": "73743203603430", "c": "惠州中心", "a": "东莞二区", "k": "东莞塘厦镇", "n": "东莞塘厦镇", "s": "（未匹配）", "t": "快递员上门取件问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "（未标注）", "b": "全有亮B", "h": 22, "sl": "22:00-24:00"}, {"d": "2026-12-26", "w": "73743199812093", "c": "惠州中心", "a": "惠州二区", "k": "河源东源县", "n": "河源东源县", "s": "观塘村兔喜生活<赖晓芬>", "t": "退货快递不收件问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "（未标注）", "b": "观塘村兔喜生活<赖晓芬>", "h": 22, "sl": "22:00-24:00"}, {"d": "2026-12-26", "w": "73743135121124", "c": "惠州中心", "a": "惠州二区", "k": "河源紫金县", "n": "紫金九和镇", "s": "（未匹配）", "t": "退货快递不收件问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "（未标注）", "b": "九和乡镇龚委忠", "h": 17, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73743133212427", "c": "东莞中心", "a": "东莞一区", "k": "东莞白马", "n": "东莞白马", "s": "张群欢", "t": "问题件求助", "o": "裹裹商家件2小时", "q": "客户智能AI自助", "e": "裹裹商家件2小时", "p": "发件环节", "b": "黄永青", "h": 13, "sl": "12:00-14:00"}, {"d": "2026-12-26", "w": "73743131465209", "c": "惠州中心", "a": "惠州二区", "k": "惠州惠东一部", "n": "惠州惠东一部", "s": "黄志龙（黄志龙）", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "（未标注）", "b": "黄志龙（黄志龙）", "h": 19, "sl": "18:00-20:00"}, {"d": "2026-12-26", "w": "73743127566647", "c": "惠州中心", "a": "东莞二区", "k": "东莞大朗", "n": "东莞大朗", "s": "（未匹配）", "t": "退货快递不收件问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "（未标注）", "b": "叶丽琴（收）", "h": 21, "sl": "20:00-22:00"}, {"d": "2026-12-26", "w": "73743125354966", "c": "惠州中心", "a": "惠州二区", "k": "河源东源县", "n": "河源东源县", "s": "（未匹配）", "t": "退货快递不收件问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "（未标注）", "b": "大学城曾安", "h": 16, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73743116388448", "c": "惠州中心", "a": "惠州一区", "k": "惠州大亚湾", "n": "惠州大亚湾", "s": "（未匹配）", "t": "退货快递不收件问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "（未标注）", "b": "裹裹-任建康", "h": 17, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73743114194260", "c": "深圳中心", "a": "深圳一区", "k": "深圳景华", "n": "深圳景华", "s": "（未匹配）", "t": "快递员上门取件问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "（未标注）", "b": "童方彬", "h": 16, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73743108881253", "c": "东莞中心", "a": "东莞一区", "k": "东莞大岭山", "n": "东莞大岭山", "s": "（未匹配）", "t": "退货快递不收件问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "（未标注）", "b": "E22吴健生", "h": 14, "sl": "14:00-16:00"}, {"d": "2026-12-26", "w": "73743105767149", "c": "深圳中心", "a": "深圳一区", "k": "深圳新石岩", "n": "深圳新石岩", "s": "段仕高", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "（未标注）", "b": "段仕高", "h": 14, "sl": "14:00-16:00"}, {"d": "2026-12-26", "w": "73743097326916", "c": "惠州中心", "a": "东莞二区", "k": "东莞大朗", "n": "东莞大朗", "s": "（未匹配）", "t": "退货快递不收件问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "（未标注）", "b": "杨立奇（门）", "h": 14, "sl": "14:00-16:00"}, {"d": "2026-12-26", "w": "73743082499837", "c": "东莞中心", "a": "东莞一区", "k": "东莞大岭山", "n": "东莞大岭山", "s": "字节李梦来", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "发件环节", "b": "字节李梦来", "h": 16, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73743081855943", "c": "东莞中心", "a": "东莞一区", "k": "东莞虎门一部", "n": "东莞虎门一部", "s": "（未匹配）", "t": "退货快递不收件问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "（未标注）", "b": "李伟杰", "h": 18, "sl": "18:00-20:00"}, {"d": "2026-12-26", "w": "73743067447353", "c": "深圳中心", "a": "深圳一区", "k": "深圳新福永", "n": "深圳新福永", "s": "（未匹配）", "t": "退货快递不收件问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "（未标注）", "b": "新和刘浩杰-专收", "h": 11, "sl": "10:00-12:00"}, {"d": "2026-12-26", "w": "73743062922386", "c": "惠州中心", "a": "惠州一区", "k": "惠州大亚湾", "n": "惠州大亚湾", "s": "（未匹配）", "t": "退货快递不收件问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "（未标注）", "b": "裹裹-盘火弟", "h": 11, "sl": "10:00-12:00"}, {"d": "2026-12-26", "w": "73743058010361", "c": "惠州中心", "a": "东莞二区", "k": "东莞塘厦镇", "n": "东莞塘厦镇", "s": "姚明C", "t": "快递员上门取件问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "（未标注）", "b": "姚明C", "h": 10, "sl": "10:00-12:00"}, {"d": "2026-12-26", "w": "73743048070336", "c": "惠州中心", "a": "惠州二区", "k": "河源东源县", "n": "河源东源县", "s": "（未匹配）", "t": "退货快递不收件问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "（未标注）", "b": "大学城收件何伟达", "h": 9, "sl": "08:00-10:00"}, {"d": "2026-12-26", "w": "73743040647994", "c": "深圳中心", "a": "惠州一区", "k": "深圳坪地", "n": "深圳坪地", "s": "（未匹配）", "t": "退货快递不收件问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "（未标注）", "b": "业务揽派承包区-张均城", "h": 9, "sl": "08:00-10:00"}, {"d": "2026-12-26", "w": "73743039285653", "c": "深圳中心", "a": "深圳一区", "k": "深圳景华", "n": "深圳景华", "s": "李灿", "t": "发件求助", "o": "微信小程序", "q": "在线机器人", "e": "微信小程序", "p": "发件环节", "b": "彭明波-张秀志", "h": 21, "sl": "20:00-22:00"}, {"d": "2026-12-26", "w": "73743013799116", "c": "深圳中心", "a": "深圳一区", "k": "深圳观湖", "n": "深圳观湖", "s": "（未匹配）", "t": "退货快递不收件问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "（未标注）", "b": "F26蒋龙保观湖", "h": 12, "sl": "12:00-14:00"}, {"d": "2026-12-26", "w": "73743012008305", "c": "深圳中心", "a": "深圳一区", "k": "深圳景华", "n": "深圳景华", "s": "（未匹配）", "t": "退货快递不收件问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "（未标注）", "b": "陈贺辉", "h": 11, "sl": "10:00-12:00"}, {"d": "2026-12-26", "w": "73743008969232", "c": "深圳中心", "a": "深圳一区", "k": "深圳公明", "n": "深圳公明", "s": "（未匹配）", "t": "退货快递不收件问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "（未标注）", "b": "马田朱丙奎-梁源", "h": 12, "sl": "12:00-14:00"}, {"d": "2026-12-26", "w": "73743005849286", "c": "东莞中心", "a": "东莞一区", "k": "东莞石碣", "n": "东莞石碣", "s": "肖志鹏", "t": "退货快递不收件问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "（未标注）", "b": "肖志鹏", "h": 10, "sl": "10:00-12:00"}, {"d": "2026-12-26", "w": "73742999334515", "c": "深圳中心", "a": "深圳一区", "k": "深圳沙井", "n": "深圳沙井", "s": "（未匹配）", "t": "退货快递不收件问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "（未标注）", "b": "第三方门店高简清-田沁苑", "h": 11, "sl": "10:00-12:00"}, {"d": "2026-12-26", "w": "73742969039021", "c": "深圳中心", "a": "深圳一区", "k": "深圳公明", "n": "深圳公明", "s": "玉凤英荟城驿站<杨家强>", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "发件环节", "b": "玉凤英荟城驿站<杨家强>", "h": 17, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73742939454538", "c": "惠州中心", "a": "东莞二区", "k": "东莞大朗", "n": "东莞大朗", "s": "（未匹配）", "t": "退货快递不收件问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "（未标注）", "b": "杨立奇（门）", "h": 13, "sl": "12:00-14:00"}, {"d": "2026-12-26", "w": "73742938644621", "c": "深圳中心", "a": "深圳二区", "k": "深圳同乐", "n": "深圳同乐", "s": "（未匹配）", "t": "退货快递不收件问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "（未标注）", "b": "蔡永红C18", "h": 11, "sl": "10:00-12:00"}, {"d": "2026-12-26", "w": "73742814772602", "c": "惠州中心", "a": "惠州二区", "k": "汕尾陆丰一部", "n": "汕尾陆丰一部", "s": "陆丰东海林明豪D", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "中转环节", "b": "东海新墟黄伟鹏", "h": 20, "sl": "20:00-22:00"}, {"d": "2026-12-26", "w": "73742801349626", "c": "深圳中心", "a": "深圳一区", "k": "深圳景华", "n": "深圳景华", "s": "黄明", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "中转环节", "b": "黄明", "h": 12, "sl": "12:00-14:00"}, {"d": "2026-12-26", "w": "73742794812740", "c": "深圳中心", "a": "深圳一区", "k": "深圳观湖", "n": "深圳观湖", "s": "（未匹配）", "t": "退货快递不收件问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "（未标注）", "b": "E13方绵朝观湖", "h": 13, "sl": "12:00-14:00"}, {"d": "2026-12-26", "w": "73742663333846", "c": "惠州中心", "a": "惠州二区", "k": "汕尾陆丰一部", "n": "汕尾陆丰一部", "s": "陆丰东海林明豪D", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "东海逆向订单王素梅", "h": 18, "sl": "18:00-20:00"}, {"d": "2026-12-26", "w": "73742605851849", "c": "惠州中心", "a": "惠州二区", "k": "河源东源县", "n": "东源灯塔镇", "s": "朱武标", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "朱武标", "h": 20, "sl": "20:00-22:00"}, {"d": "2026-12-26", "w": "73742603415587", "c": "深圳中心", "a": "深圳一区", "k": "深圳沙井", "n": "深圳沙井", "s": "韦富财", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "韦富财", "h": 21, "sl": "20:00-22:00"}, {"d": "2026-12-26", "w": "73742594833577", "c": "惠州中心", "a": "惠州一区", "k": "惠州大湖", "n": "惠州大湖", "s": "（未匹配）", "t": "退货快递不收件问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "（未标注）", "b": "马安新区分部-张和坤", "h": 23, "sl": "22:00-24:00"}, {"d": "2026-12-26", "w": "73742581840991", "c": "深圳中心", "a": "深圳一区", "k": "深圳新福永", "n": "深圳新福永", "s": "塘尾胡育宏", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "中转环节", "b": "塘尾胡育宏", "h": 18, "sl": "18:00-20:00"}, {"d": "2026-12-26", "w": "73742512345905", "c": "深圳中心", "a": "深圳一区", "k": "深圳公明", "n": "深圳公明", "s": "明湖机动-张开邦", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "明湖机动-张开邦", "h": 14, "sl": "14:00-16:00"}, {"d": "2026-12-26", "w": "73742498539936", "c": "深圳中心", "a": "深圳一区", "k": "深圳观湖", "n": "深圳观湖", "s": "A10王毫利观兰", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "A10王毫利观兰", "h": 9, "sl": "08:00-10:00"}, {"d": "2026-12-26", "w": "73742488335351", "c": "东莞中心", "a": "东莞一区", "k": "东莞新寮步", "n": "东莞新寮步", "s": "廖丽霞", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "徐城", "h": 15, "sl": "14:00-16:00"}, {"d": "2026-12-26", "w": "73742448759465", "c": "惠州中心", "a": "东莞二区", "k": "东莞塘厦镇", "n": "东莞塘厦镇", "s": "（未匹配）", "t": "快递员上门取件问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "（未标注）", "b": "张武B", "h": 13, "sl": "12:00-14:00"}, {"d": "2026-12-26", "w": "73742446605318", "c": "深圳中心", "a": "惠州一区", "k": "深圳坑梓", "n": "深圳坑梓", "s": "邱志强", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "邱志强", "h": 19, "sl": "18:00-20:00"}, {"d": "2026-12-26", "w": "73742379664719", "c": "深圳中心", "a": "深圳一区", "k": "深圳沙井", "n": "深圳沙井", "s": "梁启贵", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "梁启贵", "h": 10, "sl": "10:00-12:00"}, {"d": "2026-12-26", "w": "73742369589056", "c": "惠州中心", "a": "惠州一区", "k": "惠城沥林镇", "n": "惠城沥林镇", "s": "刘志龙派件员", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "刘志龙派件员", "h": 16, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73742332743223", "c": "惠州中心", "a": "东莞二区", "k": "东莞东坑", "n": "东莞东坑", "s": "刘敬", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "刘敬", "h": 14, "sl": "14:00-16:00"}, {"d": "2026-12-26", "w": "73742304138045", "c": "惠州中心", "a": "惠州一区", "k": "惠州市区", "n": "惠州市区", "s": "陈如海", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "派件环节", "b": "陈如海", "h": 4, "sl": "04:00-06:00"}, {"d": "2026-12-26", "w": "73742284601767", "c": "深圳中心", "a": "深圳一区", "k": "深圳龙华", "n": "深圳龙华", "s": "陈君振-字节逆向A", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "发件环节", "b": "陈君振-字节逆向A", "h": 9, "sl": "08:00-10:00"}, {"d": "2026-12-26", "w": "73742255708101", "c": "惠州中心", "a": "东莞二区", "k": "东莞企石", "n": "东莞企石", "s": "游惠", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "派件环节", "b": "梁浩", "h": 16, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73742253054754", "c": "深圳中心", "a": "深圳一区", "k": "南山后海", "n": "南山后海", "s": "李健鹏", "t": "发件求助", "o": "淘逆2小时", "q": "淘天-逆向平台客服", "e": "淘逆2小时", "p": "发件环节", "b": "李健鹏", "h": 16, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73742240222543", "c": "深圳中心", "a": "深圳一区", "k": "深圳龙华", "n": "深圳龙华", "s": "徐秋雯-字节逆向A", "t": "发件求助", "o": "淘逆2小时", "q": "淘天-逆向平台客服", "e": "淘逆2小时", "p": "发件环节", "b": "徐秋雯-字节逆向A", "h": 5, "sl": "04:00-06:00"}, {"d": "2026-12-26", "w": "73742238779486", "c": "深圳中心", "a": "深圳一区", "k": "深圳景华", "n": "深圳景华", "s": "张永兴-周振波", "t": "发件求助", "o": "淘逆2小时", "q": "淘天-逆向平台客服", "e": "淘逆2小时", "p": "发件环节", "b": "张永兴-周振波", "h": 11, "sl": "10:00-12:00"}, {"d": "2026-12-26", "w": "73742217655796", "c": "惠州中心", "a": "惠州一区", "k": "惠环", "n": "惠环", "s": "D黄景城", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "D黄景城", "h": 18, "sl": "18:00-20:00"}, {"d": "2026-12-26", "w": "73742214412864", "c": "惠州中心", "a": "惠州一区", "k": "惠州大亚湾", "n": "惠州大亚湾", "s": "裹裹-林齐生", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "裹裹-林齐生", "h": 12, "sl": "12:00-14:00"}, {"d": "2026-12-26", "w": "73742212575844", "c": "深圳中心", "a": "深圳二区", "k": "深圳华南城", "n": "深圳华南城", "s": "黄垭峰", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "黄垭峰", "h": 20, "sl": "20:00-22:00"}, {"d": "2026-12-26", "w": "73742206744128", "c": "深圳中心", "a": "深圳一区", "k": "深圳西乡", "n": "深圳西乡", "s": "宝田吴忠俊", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "宝田吴忠俊", "h": 17, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73742190344640", "c": "深圳中心", "a": "深圳一区", "k": "深圳沙井", "n": "深圳沙井", "s": "王周", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "王周", "h": 9, "sl": "08:00-10:00"}, {"d": "2026-12-26", "w": "73742140296677", "c": "深圳中心", "a": "惠州一区", "k": "深圳坪地", "n": "深圳坪地", "s": "业务揽派承包区-刘志豪", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "业务揽派承包区-刘志豪", "h": 16, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73742113320452", "c": "惠州中心", "a": "惠州二区", "k": "惠州惠东一部", "n": "惠州惠东一部", "s": "钟智锋（张伟康）", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "钟智锋（张伟康）", "h": 6, "sl": "06:00-08:00"}, {"d": "2026-12-26", "w": "73742092165565", "c": "深圳中心", "a": "深圳一区", "k": "深圳银田", "n": "深圳银田", "s": "订单刘昌平", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "订单刘昌平", "h": 16, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73742086627816", "c": "惠州中心", "a": "东莞二区", "k": "东莞常平", "n": "东莞常平", "s": "淘逆-冯桂星", "t": "发件求助", "o": "淘逆半日取", "q": "淘天-逆向平台客服", "e": "淘逆半日取", "p": "发件环节", "b": "淘逆-冯桂星", "h": 20, "sl": "20:00-22:00"}, {"d": "2026-12-26", "w": "73742079772417", "c": "惠州中心", "a": "惠州一区", "k": "惠州博罗二部", "n": "惠州博罗二部", "s": "客服田淑莲", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "Y禾山朱泽华", "h": 8, "sl": "08:00-10:00"}, {"d": "2026-12-26", "w": "73742059855654", "c": "深圳中心", "a": "深圳一区", "k": "深圳公明", "n": "深圳公明", "s": "明湖吴海林-张广文", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "明湖吴海林-张广文", "h": 9, "sl": "08:00-10:00"}, {"d": "2026-12-26", "w": "73742037214568", "c": "深圳中心", "a": "深圳一区", "k": "深圳新石岩", "n": "深圳新石岩", "s": "订单王小生", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "订单王小生", "h": 12, "sl": "12:00-14:00"}, {"d": "2026-12-26", "w": "73742032698892", "c": "深圳中心", "a": "深圳一区", "k": "深圳公明", "n": "深圳公明", "s": "马田朱丙奎-罗培宇", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "马田朱丙奎-罗培宇", "h": 13, "sl": "12:00-14:00"}, {"d": "2026-12-26", "w": "73742028707629", "c": "深圳中心", "a": "深圳一区", "k": "深圳沙井", "n": "深圳沙井", "s": "范进", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "范进", "h": 18, "sl": "18:00-20:00"}, {"d": "2026-12-26", "w": "73742019825251", "c": "东莞中心", "a": "东莞一区", "k": "东莞虎门一部", "n": "东莞虎门一部", "s": "谢春文", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "谢春文", "h": 16, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73742008932978", "c": "深圳中心", "a": "深圳一区", "k": "深圳新西丽", "n": "深圳新西丽", "s": "（未匹配）", "t": "退货快递不收件问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "（未标注）", "b": "龙海波", "h": 18, "sl": "18:00-20:00"}, {"d": "2026-12-26", "w": "73741930022278", "c": "深圳中心", "a": "深圳一区", "k": "深圳观湖", "n": "深圳观湖", "s": "晚班操作", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "E33黄金水观湖", "h": 0, "sl": "00:00-02:00"}, {"d": "2026-12-26", "w": "73741906981474", "c": "东莞中心", "a": "东莞一区", "k": "东莞虎门一部", "n": "东莞虎门一部", "s": "刘嗣恒", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "刘嗣恒", "h": 5, "sl": "04:00-06:00"}, {"d": "2026-12-26", "w": "73741852783336", "c": "深圳中心", "a": "惠州一区", "k": "深圳坪山", "n": "深圳坪山", "s": "坪山七部<肖瑶>", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "坪山七部<肖瑶>", "h": 19, "sl": "18:00-20:00"}, {"d": "2026-12-26", "w": "73741808007561", "c": "惠州中心", "a": "惠州二区", "k": "汕尾陆丰一部", "n": "汕尾陆丰一部", "s": "陆丰东海林明豪D", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "东海逆向订单林伟芬", "h": 8, "sl": "08:00-10:00"}, {"d": "2026-12-26", "w": "73741791767703", "c": "惠州中心", "a": "惠州一区", "k": "惠州陈江", "n": "惠州陈江", "s": "文轩", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "文轩", "h": 20, "sl": "20:00-22:00"}, {"d": "2026-12-26", "w": "73741719779520", "c": "深圳中心", "a": "深圳一区", "k": "深圳燕罗", "n": "深圳燕罗", "s": "M周景国", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "M周景国", "h": 8, "sl": "08:00-10:00"}, {"d": "2026-12-26", "w": "73741716479020", "c": "惠州中心", "a": "东莞二区", "k": "东莞大朗", "n": "东莞大朗", "s": "张郑生", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "张郑生", "h": 14, "sl": "14:00-16:00"}, {"d": "2026-12-26", "w": "73741611768403", "c": "深圳中心", "a": "深圳二区", "k": "深圳华南城", "n": "深圳华南城", "s": "王建华", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "王建华", "h": 0, "sl": "00:00-02:00"}, {"d": "2026-12-26", "w": "73741601962934", "c": "深圳中心", "a": "深圳一区", "k": "深圳龙华", "n": "深圳龙华", "s": "黄龙朋-字节逆向A", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "黄龙朋-字节逆向A", "h": 17, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73741552105515", "c": "惠州中心", "a": "东莞二区", "k": "东莞塘厦镇", "n": "东莞塘厦镇", "s": "肖启银C", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "肖启银C", "h": 16, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73741485898018", "c": "深圳中心", "a": "深圳一区", "k": "深圳龙华", "n": "深圳龙华", "s": "冯永彬-字节逆向A", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "冯永彬-字节逆向A", "h": 22, "sl": "22:00-24:00"}, {"d": "2026-12-26", "w": "73741485172463", "c": "深圳中心", "a": "深圳一区", "k": "深圳景华", "n": "深圳景华", "s": "赖玉芳-赖玉婷", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "赖玉芳-赖玉婷", "h": 2, "sl": "02:00-04:00"}, {"d": "2026-12-26", "w": "73741477436152", "c": "深圳中心", "a": "深圳一区", "k": "深圳沙井", "n": "深圳沙井", "s": "李招国", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "李招国", "h": 15, "sl": "14:00-16:00"}, {"d": "2026-12-26", "w": "73741443056914", "c": "深圳中心", "a": "深圳一区", "k": "深圳新福永", "n": "深圳新福永", "s": "塘尾黄主恩-专收", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "塘尾黄主恩-专收", "h": 10, "sl": "10:00-12:00"}, {"d": "2026-12-26", "w": "73741300448808", "c": "深圳中心", "a": "深圳一区", "k": "深圳新福永", "n": "深圳新福永", "s": "新和陈初良-专收", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "新和陈初良-专收", "h": 12, "sl": "12:00-14:00"}, {"d": "2026-12-26", "w": "73741164282279", "c": "惠州中心", "a": "东莞二区", "k": "东莞横沥", "n": "东莞横沥", "s": "何纯钦", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "何纯钦", "h": 19, "sl": "18:00-20:00"}, {"d": "2026-12-26", "w": "73741149301483", "c": "深圳中心", "a": "深圳一区", "k": "深圳景华", "n": "深圳景华", "s": "李灿", "t": "发件求助", "o": "淘逆2小时", "q": "淘天-逆向平台客服", "e": "淘逆2小时", "p": "发件环节", "b": "王文波", "h": 14, "sl": "14:00-16:00"}, {"d": "2026-12-26", "w": "73741107204035", "c": "深圳中心", "a": "深圳一区", "k": "深圳龙华", "n": "深圳龙华", "s": "曾庆松-字节逆向A", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "曾庆松-字节逆向A", "h": 17, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73741078201466", "c": "深圳中心", "a": "深圳一区", "k": "深圳龙华二部", "n": "深圳龙华二部", "s": "查小飞-僧鹏", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "查小飞-僧鹏", "h": 21, "sl": "20:00-22:00"}, {"d": "2026-12-26", "w": "73741077367087", "c": "深圳中心", "a": "深圳一区", "k": "深圳公明", "n": "深圳公明", "s": "玉凤蔡俊-袁广根", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "玉凤蔡俊-袁广根", "h": 17, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73741028649451", "c": "东莞中心", "a": "东莞一区", "k": "东莞新寮步", "n": "东莞新寮步", "s": "邓诗焕", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "邓诗焕", "h": 11, "sl": "10:00-12:00"}, {"d": "2026-12-26", "w": "73740941887466", "c": "惠州中心", "a": "东莞二区", "k": "东莞大朗", "n": "东莞大朗", "s": "（未匹配）", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "（未标注）", "b": "何冬晨（收）", "h": 11, "sl": "10:00-12:00"}, {"d": "2026-12-26", "w": "73740932064359", "c": "深圳中心", "a": "深圳二区", "k": "深圳华南城", "n": "深圳华南城", "s": "梁钟", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "梁钟", "h": 0, "sl": "00:00-02:00"}, {"d": "2026-12-26", "w": "73740565609410", "c": "深圳中心", "a": "深圳一区", "k": "深圳新石岩", "n": "深圳新石岩", "s": "梁家胜", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "梁家胜", "h": 12, "sl": "12:00-14:00"}, {"d": "2026-12-26", "w": "73740386656055", "c": "深圳中心", "a": "深圳一区", "k": "深圳银田", "n": "深圳银田", "s": "麻布蔡涛（马柏勇）", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "麻布蔡涛（马柏勇）", "h": 11, "sl": "10:00-12:00"}, {"d": "2026-12-26", "w": "73740219376088", "c": "深圳中心", "a": "深圳一区", "k": "深圳新光明", "n": "深圳新光明", "s": "欧阳任文专职收件", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "欧阳任文专职收件", "h": 17, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "73740218528655", "c": "深圳中心", "a": "深圳一区", "k": "深圳银田", "n": "深圳银田", "s": "盐田王文婷", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "盐田潘锦贤（王文婷）", "h": 9, "sl": "08:00-10:00"}, {"d": "2026-12-26", "w": "73740120956053", "c": "惠州中心", "a": "惠州一区", "k": "惠城沥林镇", "n": "惠城沥林镇", "s": "张苏贤机动", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "张苏贤机动", "h": 13, "sl": "12:00-14:00"}, {"d": "2026-12-26", "w": "73740001493285", "c": "深圳中心", "a": "深圳一区", "k": "深圳银田", "n": "深圳银田", "s": "工业路燕永宁", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "工业路燕永宁", "h": 20, "sl": "20:00-22:00"}, {"d": "2026-12-26", "w": "73739896740185", "c": "惠州中心", "a": "东莞二区", "k": "东莞塘厦镇", "n": "东莞塘厦镇", "s": "雷世明C", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "雷世明C", "h": 15, "sl": "14:00-16:00"}, {"d": "2026-12-26", "w": "73738913578526", "c": "惠州中心", "a": "惠州一区", "k": "惠州博罗石湾镇", "n": "惠州博罗石湾镇", "s": "明月一分部<傅兴凯>", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "明月一分部<傅兴凯>", "h": 13, "sl": "12:00-14:00"}, {"d": "2026-12-26", "w": "73738752182161", "c": "惠州中心", "a": "惠州一区", "k": "惠州大湖", "n": "惠州大湖", "s": "马安井头分部-阿尔布都木", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "马安井头分部-阿尔布都木", "h": 10, "sl": "10:00-12:00"}, {"d": "2026-12-26", "w": "73738226668238", "c": "深圳中心", "a": "深圳一区", "k": "深圳龙华二部", "n": "深圳龙华二部", "s": "蔡伟渠-蔡伟键", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "蔡伟渠-蔡伟键", "h": 20, "sl": "20:00-22:00"}, {"d": "2026-12-26", "w": "73738033679017", "c": "深圳中心", "a": "惠州一区", "k": "深圳坪地", "n": "深圳坪地", "s": "业务揽派承包区-刘少民", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "业务揽派承包区-刘少民", "h": 20, "sl": "20:00-22:00"}, {"d": "2026-12-26", "w": "73737451516838", "c": "惠州中心", "a": "东莞二区", "k": "东莞常平", "n": "东莞常平", "s": "专职-谭惠升", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "专职-谭惠升", "h": 14, "sl": "14:00-16:00"}, {"d": "2026-12-26", "w": "73736863380021", "c": "惠州中心", "a": "惠州一区", "k": "惠州陈江", "n": "惠州陈江", "s": "池金生", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "签收环节", "b": "池金生", "h": 10, "sl": "10:00-12:00"}, {"d": "2026-12-26", "w": "73736332139375", "c": "惠州中心", "a": "东莞二区", "k": "东莞桥头", "n": "东莞桥头", "s": "黄小巧w", "t": "发件求助", "o": "微信小程序", "q": "在线机器人", "e": "微信小程序", "p": "发件环节", "b": "业务员肖寒清", "h": 12, "sl": "12:00-14:00"}, {"d": "2026-12-26", "w": "73734772278686", "c": "惠州中心", "a": "东莞二区", "k": "东莞常平", "n": "东莞常平", "s": "（未匹配）", "t": "退货商品寄错问题", "o": "字节逆向", "q": "cpo", "e": "字节逆向", "p": "（未标注）", "b": "淘逆-庞家胜", "h": 16, "sl": "16:00-18:00"}, {"d": "2026-12-26", "w": "nan", "c": "惠州中心", "a": "惠州二区", "k": "河源", "n": "河源", "s": "（未匹配）", "t": "态度类发件", "o": "微信小程序", "q": "C端客户自助", "e": "微信小程序", "p": "（未标注）", "b": "大塘蓝作秦出货", "h": 10, "sl": "10:00-12:00"}, {"d": "2026-12-26", "w": "nan", "c": "深圳中心", "a": "深圳一区", "k": "深圳沙井", "n": "深圳沙井", "s": "（未匹配）", "t": "待取件", "o": "微信小程序", "q": "在线人工客服", "e": "微信小程序", "p": "（未标注）", "b": "肖莹", "h": 15, "sl": "14:00-16:00"}, {"d": "2026-12-26", "w": "nan", "c": "惠州中心", "a": "东莞二区", "k": "东莞常平", "n": "东莞常平", "s": "（未匹配）", "t": "预约超时", "o": "微信小程序", "q": "在线人工客服", "e": "微信小程序", "p": "（未标注）", "b": "淘逆-姚传宏", "h": 16, "sl": "16:00-18:00"}]};
+var META = DATA.meta;
+var RECS = DATA.records;
+var TYPES = META.types;
+var PALETTE = ["#4f46e5","#64748b","#c27a16","#2f7fa3","#c94f5c","#2f7d5b","#7c6ea8","#a7b0bf","#8d6e63","#455a64"];
+var SLOT_BINS = ["00:00-02:00","02:00-04:00","04:00-06:00","06:00-08:00","08:00-10:00","10:00-12:00","12:00-14:00","14:00-16:00","16:00-18:00","18:00-20:00","20:00-22:00","22:00-24:00"];
+var TIME_EMPTY = "（未标注时间）";
+var LS_KEY = "wk_report_v2_custom";
+var STORE_LIMIT = 200;
+var STORENET_LIMIT = 100;
+var state = { type: "全部", area: "全部", outlet: "全部", from: "", to: "", netGroup: "area", storeGroup: "area", bossGroup: "area", snGroup: "area" };
+var charts = {};
+var CACHE = {};
+var SORT = {};   /* 各表格当前排序列：hostId -> { col: 列下标, dir: 1 | -1 } */
+var OVERRIDES = null;
+var DIRTY = false;
+var SAVE_AT = "";
+var REPORT_VER = "2.8";
+var DATA_SIG = [META.total||0, META.start||"", META.end||"", (RECS.length||0)].join("|");
+function pct(v){ return (v * 100).toFixed(2) + "%"; }
+function nfmt(v){ return (v || 0).toLocaleString("zh-CN"); }
+function esc(s){ return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function isFiltered(){ return state.type !== "全部" || state.area !== "全部" || state.outlet !== "全部" || !!state.from || !!state.to; }
+/* ---------- 筛选 ---------- */
+function matchRec(r){
+  if(state.type !== "全部" && r.t !== state.type) return false;
+  if(state.area !== "全部" && r.a !== state.area) return false;
+  if(state.outlet !== "全部" && r.k !== state.outlet) return false;
+  if(state.from && r.d < state.from) return false;
+  if(state.to && r.d > state.to) return false;
+  return true;
+}
+function filtered(){
+  var out = [];
+  for(var i = 0; i < RECS.length; i++){ if(matchRec(RECS[i])) out.push(RECS[i]); }
+  return out;
+}
+function cmpDay(x, y){ return x < y ? -1 : (x > y ? 1 : 0); }
+function shiftDay(day, n){
+  var t = new Date(day + "T00:00:00");
+  t.setDate(t.getDate() + n);
+  var m = ("0" + (t.getMonth() + 1)).slice(-2), d = ("0" + t.getDate()).slice(-2);
+  return t.getFullYear() + "-" + m + "-" + d;
+}
+function dateLabel(){
+  if(!state.from && !state.to) return "全部日期";
+  if(state.from && state.to){
+    return state.from === state.to ? state.from + "（单日）" : state.from + " ~ " + state.to;
+  }
+  return state.from ? state.from + " 起" : "截至 " + state.to;
+}
+function applyDate(from, to){
+  if(from && to && cmpDay(from, to) > 0){
+    toast("起始日期不能晚于结束日期，已自动对调。");
+    var t0 = from; from = to; to = t0;
+  }
+  state.from = from || ""; state.to = to || "";
+  var f = document.getElementById("dateFrom"), tt = document.getElementById("dateTo");
+  if(f) f.value = state.from;
+  if(tt) tt.value = state.to;
+  renderAll();
+}
+function baseRecs(){
+  var out = [];
+  for(var i = 0; i < RECS.length; i++){
+    var r = RECS[i];
+    if(state.area !== "全部" && r.a !== state.area) continue;
+    if(state.outlet !== "全部" && r.k !== state.outlet) continue;
+    if(state.from && r.d < state.from) continue;
+    if(state.to && r.d > state.to) continue;
+    out.push(r);
+  }
+  return out;
+}
+function refreshTypeSelect(){
+  var el = document.getElementById("selType");
+  if(!el) return;
+  var base = baseRecs();
+  var tc = countBy(base, "t");
+  var cur = state.type;
+  var scopeNote = (state.area === "全部" && state.outlet === "全部")
+    ? "" : " · 当前范围 " + nfmt(base.length) + " 单";
+  fillSelect(el, TYPES.map(function(t){
+    return { value: t, label: t + "（" + nfmt(tc[t] || 0) + "）" };
+  }), "全部类型（" + TYPES.length + "类" + scopeNote + "）");
+  el.value = cur;
+}
+/* ---------- 聚合 ---------- */
+function countBy(recs, key){
+  var o = {};
+  for(var i = 0; i < recs.length; i++){ var v = recs[i][key]; o[v] = (o[v] || 0) + 1; }
+  return o;
+}
+function groupDim(recs, key){
+  var map = new Map();
+  for(var i = 0; i < recs.length; i++){
+    var r = recs[i], name = r[key];
+    var g = map.get(name);
+    if(!g){ g = { name: name, total: 0, tc: {}, nets: new Set(), areas: new Set(), centers: new Set(), stores: new Set(), netCnt: {} }; map.set(name, g); }
+    g.total++;
+    g.tc[r.t] = (g.tc[r.t] || 0) + 1;
+    g.nets.add(r.k); g.netCnt[r.k] = (g.netCnt[r.k] || 0) + 1;
+    g.areas.add(r.a); g.centers.add(r.c); g.stores.add(r.e);
+  }
+  var arr = [];
+  map.forEach(function(g){ arr.push(g); });
+  arr.sort(function(a, b){ return b.total - a.total; });
+  return arr;
+}
+function topKey(obj){
+  var best = "", bv = -1;
+  Object.keys(obj).sort().forEach(function(k){ if(obj[k] > bv){ bv = obj[k]; best = k; } });
+  return best;
+}
+function registeredStoreCount(recs){
+  var s = new Set();
+  recs.forEach(function(r){ if(r.e !== "（未登记）") s.add(r.e); });
+  return s.size;
+}
+function groupStores(recs){
+  var map = new Map();
+  for(var i = 0; i < recs.length; i++){
+    var r = recs[i];
+    if(r.e === "（未登记）") continue;
+    var g = map.get(r.e);
+    if(!g){ g = { name: r.e, total: 0, tc: {}, nets: {}, areas: {}, centers: {} }; map.set(r.e, g); }
+    g.total++;
+    g.tc[r.t] = (g.tc[r.t] || 0) + 1;
+    g.nets[r.k] = (g.nets[r.k] || 0) + 1;
+    g.areas[r.a] = (g.areas[r.a] || 0) + 1;
+    g.centers[r.c] = (g.centers[r.c] || 0) + 1;
+  }
+  var arr = [];
+  map.forEach(function(g){
+    g.netCount = Object.keys(g.nets).length;
+    g.topNet = topKey(g.nets);
+    g.areaText = Object.keys(g.areas).sort(function(a, b){ return g.areas[b] - g.areas[a]; }).join("、");
+    g.topType = topKey(g.tc);
+    arr.push(g);
+  });
+  arr.sort(function(a, b){ return b.total - a.total; });
+  return arr;
+}
+function groupStoreNet(recs){
+  var map = new Map();
+  for(var i = 0; i < recs.length; i++){
+    var r = recs[i];
+    if(r.e === "（未登记）") continue;
+    var k = r.e + "||" + r.k, g = map.get(k);
+    if(!g){ g = { store: r.e, net: r.k, area: r.a, center: r.c, total: 0 }; map.set(k, g); }
+    g.total++;
+  }
+  var arr = [];
+  map.forEach(function(g){ arr.push(g); });
+  arr.sort(function(a, b){ return b.total - a.total; });
+  return arr;
+}
+/* ---------- 表格（渲染所有行，超过 limit 的折叠） ---------- */
+function sortVal(col, r){
+  var v = col.v(r);
+  if(col.num){ return parseFloat(String(v).replace(/[,%¥\s]/g,"")) || 0; }
+  return String(v == null ? "" : v);
+}
+function sortedRows(rows, cols, colIdx, dir){
+  var col = cols[colIdx];
+  return rows.slice().sort(function(a,b){
+    var av=sortVal(col,a), bv=sortVal(col,b);
+    var c = (typeof av==="number") ? av-bv : av.localeCompare(bv,"zh-CN");
+    return dir > 0 ? c : -c;
+  });
+}
+function thHead(cols, hostId){
+  var st = SORT[hostId] || {};
+  return cols.map(function(c,i){
+    var arrow = st.col===i
+      ? (st.dir>0?' <span class="arr on">▲</span>':' <span class="arr on">▼</span>')
+      : ' <span class="arr">⇅</span>';
+    return '<th class="'+(c.num?"num":"")+'" data-col="'+i+'" title="点击切换升/降序">'+esc(c.t)+arrow+'</th>';
+  }).join("");
+}
+function onSortClick(hostId, colIdx){
+  var st = SORT[hostId] || {};
+  if(st.col===colIdx){ st.dir=-st.dir; } else { st.col=colIdx; st.dir=1; }
+  SORT[hostId]=st;
+  var c=CACHE[hostId]; if(!c) return;
+  if(c.kind==="grouped"){ buildGroupedTable(hostId,c.cols,c.rows,c.opt); }
+  else { buildTable(hostId,c.cols,c.rows,c.opt); }
+  markDirty(true);
+}
+function buildTable(hostId, cols, rows, opt){
+  opt = opt || {};
+  var limit = opt.limit || 0;
+  CACHE[hostId] = { kind: "plain", cols: cols, rows: rows, opt: opt };
+  var host = document.getElementById(hostId);
+  if(!host) return;
+  if(!rows.length){
+    host.className = "tbl";
+    host.innerHTML = '<div class="empty">无匹配数据</div>';
+    return;
+  }
+  var st = SORT[hostId];
+  var dispRows = st ? sortedRows(rows, cols, st.col, st.dir) : rows;
+  var head = "<tr>" + thHead(cols, hostId) + '<th class="ops">删</th></tr>';
+  var body = "";
+  dispRows.forEach(function(r, i){
+    var cls = (limit && i >= limit) ? ' class="over-limit"' : "";
+    body += "<tr" + cls + ">" + cols.map(function(c){
+      return '<td class="' + (c.num ? "num" : "") + '" contenteditable="true">' + c.v(r) + "</td>";
+    }).join("") + '<td class="ops"><button class="del" data-act="del" title="删除该行">×</button></td></tr>';
+  });
+  var tools = '<div class="tbl-tools"><span class="tbl-count">共 ' + rows.length + ' 行</span>'
+    + (limit && rows.length > limit
+        ? '<button class="mini" data-act="toggle">展开全部 ' + rows.length + ' 行</button>' : "")
+    + '<button class="mini" data-act="addrow">+ 新增一行</button>'
+    + '<button class="mini" data-act="restore">还原为原始数据</button>'
+    + (cols.length > 9 ? '<span class="tbl-count">← 表格可左右拖动查看全部列 →</span>' : '')
+    + '</div>';
+  host.className = "tbl" + (limit && rows.length > limit ? " collapsed" : "");
+  host.innerHTML = tools + '<div class="tablewrap"><table><thead>' + head + "</thead><tbody>"
+    + body + "</tbody></table></div>";
+}
+function buildGroupedTable(hostId, cols, rows, opt){
+  opt = opt || {};
+  opt.rows = rows; opt.cols = cols;
+  CACHE[hostId] = { kind: "grouped", cols: cols, rows: rows, opt: opt };
+  var host = document.getElementById(hostId);
+  if(!host) return;
+  if(!rows.length){
+    host.className = "tbl grouped";
+    host.innerHTML = '<div class="empty">无匹配数据</div>';
+    return;
+  }
+  var gmap = new Map();
+  var rowCap = opt.rowCapPerGroup || 0;
+  rows.forEach(function(r){
+    var g = opt.groupOf(r) || "未分组";
+    if(!gmap.has(g)) gmap.set(g, { name: g, rows: [], count: 0, total: 0 });
+    var o = gmap.get(g);
+    o.count++;
+    o.total += (opt.weight ? opt.weight(r) : 1);
+    if(!rowCap || o.rows.length < rowCap) o.rows.push(r);
+  });
+  var groups = [];
+  gmap.forEach(function(v){ groups.push(v); });
+  groups.sort(function(a, b){ return b.total - a.total; });
+  var gst = SORT[hostId];
+  if(gst){ groups.forEach(function(g){ g.rows = sortedRows(g.rows, cols, gst.col, gst.dir); }); }
+  var all = opt.total || rows.length || 1;
+  var per = opt.limitPerGroup || 5;
+  var head = "<tr>" + thHead(cols, hostId) + '<th class="ops">删</th></tr>';
+  var body = "";
+  groups.forEach(function(g, gi){
+    body += '<tr class="grp-row" data-grp="' + gi + '"><td colspan="' + (cols.length + 1) + '" class="grp-cell">'
+      + '<span class="caret">▾</span><b>' + esc(g.name) + '</b>'
+      + '<span class="grp-meta">' + g.count + ' ' + (opt.unit || "个") + ' · ' + nfmt(g.total) + ' 单 · ' + pct(g.total / all) + '</span>'
+      + '<button class="mini" data-act="gmore">展开本组全部</button></td></tr>';
+    g.rows.forEach(function(r, i){
+      var cls = "gb" + (i >= per ? " over-limit" : "");
+      body += '<tr class="' + cls + '" data-grp="' + gi + '">' + cols.map(function(c){
+        return '<td class="' + (c.num ? "num" : "") + '" contenteditable="true">' + c.v(r) + "</td>";
+      }).join("") + '<td class="ops"><button class="del" data-act="del" title="删除该行">×</button></td></tr>';
+    });
+  });
+  var rendered = 0; groups.forEach(function(g){ rendered += g.rows.length; });
+  var capNote = rowCap ? ('全量 ' + nfmt(rows.length) + ' 条，本页渲染 ' + nfmt(rendered) + ' 条') : '';
+  var tools = '<div class="tbl-tools"><span class="tbl-count">' + (capNote ? capNote + ' / ' : '共 ' + rendered + ' 行 / ')
+    + groups.length + ' 组（每组默认显示前 ' + per + ' 个）</span>'
+    + '<button class="mini" data-act="gall">全部展开</button>'
+    + '<button class="mini" data-act="gnone">全部收起</button>'
+    + '<button class="mini" data-act="addrow">+ 新增一行</button>'
+    + '<button class="mini" data-act="restore">还原为原始数据</button>'
+    + (cols.length > 9 ? '<span class="tbl-count">← 表格可左右拖动查看全部列 →</span>' : '')
+    + '</div>';
+  host.className = "tbl grouped";
+  host.innerHTML = tools + '<div class="tablewrap"><table><thead>' + head + "</thead><tbody>"
+    + body + "</tbody></table></div>";
+}
+function toggleGroup(host, grpRow){
+  var gi = grpRow.getAttribute("data-grp");
+  var folded = grpRow.classList.toggle("folded");
+  var list = host.querySelectorAll('tr.gb[data-grp="' + gi + '"]');
+  for(var i = 0; i < list.length; i++){ list[i].classList.toggle("g-hide", folded); }
+}
+function addRow(host){
+  var tbody = host.querySelector("tbody");
+  if(!tbody) return;
+  var ths = host.querySelectorAll("thead th").length;
+  var tr = document.createElement("tr");
+  for(var i = 0; i < ths; i++){
+    if(i === ths - 1){
+      var op = document.createElement("td");
+      op.className = "ops";
+      op.innerHTML = '<button class="del" data-act="del" title="删除该行">×</button>';
+      tr.appendChild(op);
+    }else{
+      var td = document.createElement("td");
+      td.className = (i > 0 ? "num" : "");
+      td.setAttribute("contenteditable", "true");
+      td.innerHTML = "&nbsp;";
+      tr.appendChild(td);
+    }
+  }
+  tbody.appendChild(tr);
+  var first = tr.querySelector("td[contenteditable]");
+  if(first) first.focus();
+  markDirty();
+}
+/* ---------- 自定义板块 ---------- */
+function cbCell(tag, txt, cls){
+  var el = document.createElement(tag);
+  if(cls) el.className = cls;
+  el.setAttribute("contenteditable", "true");
+  el.innerHTML = (txt === undefined || txt === null || txt === "") ? "&nbsp;" : esc(String(txt));
+  return el;
+}
+function addCustomBlock(kind){
+  var wrap = document.getElementById("customWrap");
+  var div = document.createElement("div");
+  div.className = "cblock";
+  var cols = kind === "table" ? 4 : 3;
+  var rowsN = kind === "table" ? 3 : 2;
+  var head = document.createElement("div");
+  head.className = "cb-head";
+  var title = document.createElement("input");
+  title.className = "cb-title";
+  title.value = "自定义板块 " + (wrap.children.length + 1) + "（点这里改标题）";
+  var del = document.createElement("button");
+  del.className = "mini";
+  del.setAttribute("data-act", "cbdel");
+  del.textContent = "删除本板块";
+  head.appendChild(title); head.appendChild(del);
+  var text = document.createElement("div");
+  text.className = "cb-text";
+  text.setAttribute("contenteditable", "true");
+  text.innerHTML = "在这里写你这个板块的说明 / 结论，可直接编辑。";
+  var tablewrap = document.createElement("div");
+  tablewrap.className = "tablewrap";
+  var table = document.createElement("table");
+  var thead = document.createElement("thead");
+  var trh = document.createElement("tr");
+  for(var i = 0; i < cols; i++){ trh.appendChild(cbCell("th", i === 0 ? "项目" : "指标" + i, (i === 0 ? "" : "num"))); }
+  thead.appendChild(trh);
+  var tbody = document.createElement("tbody");
+  for(var r = 0; r < rowsN; r++){
+    var tr = document.createElement("tr");
+    for(var c = 0; c < cols; c++){ tr.appendChild(cbCell("td", "", (c === 0 ? "" : "num"))); }
+    tbody.appendChild(tr);
+  }
+  table.appendChild(thead); table.appendChild(tbody);
+  tablewrap.appendChild(table);
+  var tools = document.createElement("div");
+  tools.className = "cb-tools";
+  tools.innerHTML = '<button class="mini" data-act="cbrow">+ 加一行</button>'
+    + '<button class="mini" data-act="cbcol">+ 加一列</button>';
+  div.appendChild(head); div.appendChild(text); div.appendChild(tablewrap); div.appendChild(tools);
+  wrap.appendChild(div);
+  markDirty(true);
+  title.focus(); title.select();
+}
+document.addEventListener("input", function(e){
+  if(e.target && e.target.classList && e.target.classList.contains("cb-title")){
+    e.target.setAttribute("value", e.target.value);
+  }
+});
+document.addEventListener("click", function(e){
+  var btn = e.target.closest ? e.target.closest("[data-act]") : null;
+  if(!btn) return;
+  var act = btn.getAttribute("data-act");
+  if(act.indexOf("cb") !== 0) return;
+  var block = btn.closest(".cblock");
+  if(!block) return;
+  if(act === "cbdel"){
+    if(confirm("删除这个自定义板块？")){ block.parentNode.removeChild(block); markDirty(true); }
+  }else if(act === "cbrow"){
+    var tb = block.querySelector("tbody");
+    var n = block.querySelectorAll("thead th").length;
+    var tr = document.createElement("tr");
+    for(var i = 0; i < n; i++){ tr.appendChild(cbCell("td", "", (i === 0 ? "" : "num"))); }
+    tb.appendChild(tr);
+    markDirty(true);
+  }else if(act === "cbcol"){
+    var htr = block.querySelector("thead tr");
+    var th = cbCell("th", "新列", "num");
+    htr.appendChild(th);
+    block.querySelectorAll("tbody tr").forEach(function(tr){ tr.appendChild(cbCell("td", "", "num")); });
+    markDirty(true);
+  }
+});
+/* ---------- 图表 ---------- */
+function chart(id){
+  var dom = document.getElementById(id);
+  if(!dom) return { setOption: function(){}, dispose: function(){}, resize: function(){} };
+  if(charts[id]){ charts[id].dispose(); }
+  charts[id] = echarts.init(dom);
+  return charts[id];
+}
+function destroyCharts(){
+  Object.keys(charts).forEach(function(k){ try{ charts[k].dispose(); }catch(e){} });
+  charts = {};
+}
+function seriesFor(rows){
+  if(state.type !== "全部"){
+    return [{ name: state.type, type: "bar", stack: "x",
+      itemStyle: { color: PALETTE[TYPES.indexOf(state.type) % PALETTE.length] },
+      data: rows.map(function(r){ return r.tc[state.type] || 0; }) }];
+  }
+  return TYPES.map(function(t, k){
+    return { name: t, type: "bar", stack: "x",
+      itemStyle: { color: PALETTE[k % PALETTE.length] },
+      data: rows.map(function(r){ return r.tc[t] || 0; }) };
+  });
+}
+function legendData(){ return state.type === "全部" ? TYPES : [state.type]; }
+function barOption(rows, horizontal, extraBottom){
+  return {
+    tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
+    legend: { data: legendData(), bottom: 0, itemWidth: 12, itemHeight: 10,
+              itemGap: 12, textStyle: { fontSize: 11 } },
+    grid: horizontal
+      ? { left: 118, right: 46, top: 22, bottom: 56 }
+      : { left: 58, right: 26, top: 34, bottom: (extraBottom || 58) },
+    xAxis: horizontal
+      ? { type: "value", name: "单量" }
+      : { type: "category", data: rows.map(function(r){ return r.name; }), axisLabel: { fontSize: 11 } },
+    yAxis: horizontal
+      ? { type: "category", inverse: true, data: rows.map(function(r){ return r.name; }), axisLabel: { fontSize: 11 } }
+      : { type: "value", name: "单量" },
+    series: seriesFor(rows)
+  };
+}
+/* ---------- 各板块 ---------- */
+function renderKpi(recs){
+  var wb = new Set(), nets = new Set(), areas = new Set();
+  recs.forEach(function(r){ wb.add(r.w); nets.add(r.k); areas.add(r.a); });
+  var types = new Set(recs.map(function(r){ return r.t; }));
+  document.getElementById("kpiBox").innerHTML = [
+    { l: "工单总数", v: nfmt(recs.length), s: "全量 " + nfmt(META.total) },
+    { l: "唯一运单", v: nfmt(wb.size), s: "运单去重" },
+    { l: "责任类型", v: types.size + " 类", s: "共 " + TYPES.length + " 类" },
+    { l: "覆盖 KPI网点", v: nets.size + " 个", s: "全量 " + META.outlets.length + " 个" },
+    { l: "覆盖网格片区", v: areas.size + " 个", s: "全量 " + META.areas.length + " 个" },
+    { l: "订单合作商", v: nfmt(registeredStoreCount(recs)) + " 个", s: "不含未登记" }
+  ].map(function(k){
+    return '<div class="kpi"><div class="label">' + k.l + '</div><div class="value">' + k.v +
+           '</div><div class="sub">' + k.s + "</div></div>";
+  }).join("");
+}
+function renderType(recs){
+  var total = recs.length || 1;
+  var tc = countBy(recs, "t");
+  var pieData = TYPES.map(function(t){ return { name: t, value: tc[t] || 0 }; })
+                     .filter(function(d){ return d.value > 0; });
+  if(state.type !== "全部"){
+    var v = tc[state.type] || 0;
+    pieData = [{ name: state.type, value: v }, { name: "其他类型", value: Math.max(0, recs.length - v) }];
+  }
+  chart("typePie").setOption({
+    tooltip: { trigger: "item", formatter: "{b}: {c} 单 ({d}%)" },
+    legend: { type: "scroll", orient: "vertical", right: 0, top: "middle",
+              itemWidth: 9, itemHeight: 9, itemGap: 7, textStyle: { fontSize: 11 } },
+    series: [{ type: "pie", radius: ["32%", "58%"], center: ["30%", "52%"],
+      itemStyle: { borderColor: "#fff", borderWidth: 2 }, avoidLabelOverlap: true,
+      label: { fontSize: 11, formatter: function(p){ return p.percent >= 5 ? p.name + " " + p.percent + "%" : ""; } },
+      labelLine: { length: 6, length2: 6 },
+      data: pieData }]
+  });
+  bindDrill("typePie", "t");
+  buildTable("tblType", [
+    { t: "责任类型", v: function(r){ return esc(r.name) + '<span class="drill-go" data-drill="t|' + esc(r.name) + '">趋势 ›</span>'; } },
+    { t: "工单数", num: true, v: function(r){ return nfmt(r.total); } },
+    { t: "占比", num: true, v: function(r){ return pct(r.total / total); } },
+    { t: "覆盖网点", num: true, v: function(r){ return r.nets.size; } },
+    { t: "覆盖片区", num: true, v: function(r){ return r.areas.size; } },
+    { t: "涉及合作商", num: true, v: function(r){ return r.stores.size; } }
+  ], groupDim(recs, "t"));
+}
+function renderDaily(recs){
+  var g = groupDim(recs, "d");
+  g.sort(function(a, b){ return a.name < b.name ? -1 : (a.name > b.name ? 1 : 0); });
+  document.getElementById("dailyDesc").textContent = state.type === "全部"
+    ? "堆叠柱：各责任类型当日工单数；折线：当日工单总量。"
+    : '当前仅显示「' + state.type + "」当日工单数，折线为当日工单总量。";
+  chart("dailyChart").setOption({
+    tooltip: { trigger: "axis" },
+    legend: { data: legendData().concat(["总工单"]), bottom: 0, itemWidth: 12, itemHeight: 10,
+              itemGap: 12, textStyle: { fontSize: 11 } },
+    grid: { left: 56, right: 56, top: 40, bottom: 62 },
+    xAxis: { type: "category", data: g.map(function(r){ return r.name; }), axisLabel: { fontSize: 11 } },
+    yAxis: [{ type: "value", name: "单量" }, { type: "value", name: "总量" }],
+    series: seriesFor(g).concat([{
+      name: "总工单", type: "line", yAxisIndex: 1,
+      data: g.map(function(r){ return r.total; }),
+      itemStyle: { color: "#111827" }, lineStyle: { width: 2 }, symbolSize: 6
+    }])
+  });
+  var dayTotal = recs.length || 1;
+  buildTable("tblDaily", [
+    { t: "考核日期", v: function(r){
+        var extra = "";
+        if(state.from && state.to && state.from === state.to) extra = "（单日）";
+        return esc(r.name) + extra;
+      } },
+    { t: "工单数", num: true, v: function(r){ return nfmt(r.total); } },
+    { t: "占当前范围", num: true, v: function(r){ return pct(r.total / dayTotal); } },
+    { t: "覆盖网点", num: true, v: function(r){ return r.nets.size; } },
+    { t: "覆盖合作商", num: true, v: function(r){ return r.stores.size; } }
+  ].concat(state.type === "全部" ? typeCols() : []), g, { limit: 0 });
+  bindDrill("dailyChart", "t");
+  window.__daily = g;
+}
+function renderSlot(recs){
+  var total = recs.length || 1;
+  var g = groupDim(recs, "sl");
+  var map = {};
+  g.forEach(function(r){ map[r.name] = r; });
+  var order = SLOT_BINS.slice();
+  if(map[TIME_EMPTY]) order.push(TIME_EMPTY);
+  var rows = order.map(function(name){ return map[name] || { name: name, total: 0, tc: {} }; });
+  var peakIdx = 0, secondIdx = -1;
+  for(var i = 0; i < rows.length; i++){
+    if(rows[i].total > rows[peakIdx].total){ secondIdx = peakIdx; peakIdx = i; }
+    else if(secondIdx < 0 || rows[i].total > rows[secondIdx].total){ secondIdx = i; }
+  }
+  var vals = rows.map(function(r){ return r.total; });
+  var peakRow = rows[peakIdx], secondRow = secondIdx >= 0 ? rows[secondIdx] : null;
+  rows.forEach(function(r, i){ r.isPeak = (i === peakIdx); });
+  document.getElementById("slotDesc").textContent =
+    "按「求助时间」把一天切成 2 小时时段，统计各时段求助工单量；高峰时段可优先安排揽收/客服人力。";
+  var note = "";
+  if(peakRow && peakRow.total > 0){
+    note = "本期求助高峰在 " + peakRow.name + "（" + nfmt(peakRow.total) + " 单，占 " + pct(peakRow.total / total) + "）";
+    if(secondRow && secondRow.total > 0) note += "，次高峰为 " + secondRow.name + "（" + nfmt(secondRow.total) + " 单，占 " + pct(secondRow.total / total) + "）";
+    note += "；凌晨 02:00–08:00 为求助低谷，日间 08:00 后进入高位。";
+  } else {
+    note = "当前范围暂无可用的求助时间信息。";
+  }
+  document.getElementById("an-slot").textContent = note;
+  var colors = rows.map(function(_, i){ return i === peakIdx ? "#ef4444" : "#4f46e5"; });
+  chart("slotChart").setOption({
+    tooltip: { trigger: "axis", formatter: function(ps){
+      var p = ps[0]; return p.name + "<br/>" + nfmt(vals[p.dataIndex]) + " 单（" + pct(vals[p.dataIndex] / total) + "）";
+    } },
+    grid: { left: 56, right: 30, top: 30, bottom: 62 },
+    xAxis: { type: "category", data: rows.map(function(r){ return r.name; }), axisLabel: { fontSize: 11, rotate: 32 } },
+    yAxis: { type: "value", name: "单量" },
+    series: [{ type: "bar", data: vals.map(function(v, i){ return { value: v, itemStyle: { color: colors[i] } }; }), barWidth: "60%" }]
+  });
+  bindDrill("slotChart", "sl");
+  buildTable("tblSlot", [
+    { t: "求助时间段", v: function(r){
+        var tag = r.isPeak ? ' <span class="drill-go" style="cursor:default;">高峰</span>' : "";
+        var link = r.total>0 ? ' <span class="drill-go" data-drill="sl|'+esc(r.name)+'">业务员 ›</span>' : "";
+        return esc(r.name) + tag + link;
+      } },
+    { t: "工单数", num: true, v: function(r){ return nfmt(r.total); } },
+    { t: "占比", num: true, v: function(r){ return pct(r.total / total); } }
+  ].concat(state.type === "全部" ? typeCols() : []), rows, { limit: 0 });
+}
+function renderArea(recs){
+  var total = recs.length || 1;
+  var rows = groupDim(recs, "a");
+  document.getElementById("areaDesc").textContent =
+    "共 " + rows.length + " 个网格片区" + (state.area === "全部" ? "" : "（已锁定：「" + state.area + "」）") +
+    "；柱状图为各片区责任类型构成，表格含片区工单占比与单网点均单。";
+  chart("areaChart").setOption(barOption(rows, false, 62));
+  bindDrill("areaChart", "a");
+  buildTable("tblArea", [
+    { t: "网格片区", v: function(r){ return esc(r.name) + '<span class="drill-go" data-drill="a|' + esc(r.name) + '">趋势 ›</span>'; } },
+    { t: "中心", v: function(r){ return esc(Array.from(r.centers).join("、")); } },
+    { t: "KPI网点数", num: true, v: function(r){ return r.nets.size; } },
+    { t: "工单数", num: true, v: function(r){ return nfmt(r.total); } },
+    { t: "占比", num: true, v: function(r){ return pct(r.total / total); } },
+    { t: "单网点均单", num: true, v: function(r){ return (r.total / Math.max(r.nets.size, 1)).toFixed(2); } }
+  ].concat(state.type === "全部" ? typeCols() : []), rows);
+}
+function typeCols(){
+  return TYPES.map(function(t){
+    return { t: t, num: true, v: function(r){ return nfmt(r.tc[t] || 0); } };
+  });
+}
+function renderCenter(recs){
+  var total = recs.length || 1;
+  var rows = groupDim(recs, "c");
+  document.getElementById("centerDesc").textContent =
+    "共 " + rows.length + " 个中心。注：同一网格片区可能跨中心，各中心片区数不可相加。";
+  chart("centerChart").setOption(barOption(rows, false, 62));
+  bindDrill("centerChart", "c");
+  buildTable("tblCenter", [
+    { t: "中心", v: function(r){ return esc(r.name) + '<span class="drill-go" data-drill="c|' + esc(r.name) + '">趋势 ›</span>'; } },
+    { t: "网格片区数", num: true, v: function(r){ return r.areas.size; } },
+    { t: "KPI网点数", num: true, v: function(r){ return r.nets.size; } },
+    { t: "工单数", num: true, v: function(r){ return nfmt(r.total); } },
+    { t: "占比", num: true, v: function(r){ return pct(r.total / total); } }
+  ].concat(state.type === "全部" ? typeCols() : []), rows);
+}
+function renderNet(recs){
+  var total = recs.length || 1;
+  var rows = groupDim(recs, "k");
+  var areaOf = {};
+  META.outlets.forEach(function(o){ areaOf[o.n] = o.a; });
+  // 单一数据源：下拉框显示值必须与 state.netGroup 完全一致
+  var NET_PER_GROUP = 5;
+  if(state.netGroup !== "center" && state.netGroup !== "area") state.netGroup = "center";
+  var netSel = document.getElementById("netGroupBy");
+  if(netSel && netSel.value !== state.netGroup) netSel.value = state.netGroup;
+  var netGroupName = state.netGroup === "center" ? "中心" : "网格片区";
+  document.getElementById("netDesc").textContent =
+    "共 " + rows.length + " 个 KPI网点（下拉为精确匹配）" +
+    (state.outlet === "全部" ? "" : "，当前锁定：「" + state.outlet + "」") +
+    "；表格当前按「" + netGroupName + "」分组（可切换），点击分组标题即可折叠/展开整组，每组默认只显示前 " +
+    NET_PER_GROUP + " 个网点，也可单组展开或一键全部展开。";
+  var top = rows.slice(0, 15).slice().reverse();
+  chart("netChart").setOption(barOption(top, true));
+  bindDrill("netChart", "k");
+  buildGroupedTable("tblNet", [
+    { t: "KPI网点", v: function(r){ return esc(r.name) + '<span class="drill-go" data-drill="k|' + esc(r.name) + '">趋势 ›</span>'; } },
+    { t: "网格片区", v: function(r){ return esc(areaOf[r.name] || ""); } },
+    { t: "工单数", num: true, v: function(r){ return nfmt(r.total); } },
+    { t: "占比", num: true, v: function(r){ return pct(r.total / total); } }
+  ].concat(state.type === "全部" ? typeCols() : []), rows, {
+    total: recs.length,
+    weight: function(r){ return r.total; },
+    groupOf: function(r){
+      if(state.netGroup === "center") return Array.from(r.centers)[0] || "未分组";
+      return areaOf[r.name] || "（未匹配）";
+    },
+    limitPerGroup: NET_PER_GROUP
+  });
+  window.__netRows = rows;
+}
+function renderBoss(recs){
+  var total = recs.length || 1;
+  var rows = groupDim(recs, "b");
+  var BOSS_PER_GROUP = 5;
+  if(state.bossGroup !== "center" && state.bossGroup !== "area") state.bossGroup = "center";
+  var bossSel = document.getElementById("bossGroupBy");
+  if(bossSel && bossSel.value !== state.bossGroup) bossSel.value = state.bossGroup;
+  var bossGroupName = state.bossGroup === "center" ? "中心" : "网格片区";
+  document.getElementById("bossDesc").textContent =
+    "共 " + rows.length + " 个考核业务员；表格当前按「" + bossGroupName + "」分组（可切换），点击分组标题即可折叠/展开整组，每组默认只显示前 " +
+    BOSS_PER_GROUP + " 个业务员，也可单组展开或一键全部展开。";
+  var top = rows.slice(0, 15).slice().reverse();
+  chart("bossChart").setOption(barOption(top, true));
+  bindDrill("bossChart", "b");
+  buildGroupedTable("tblBoss", [
+    { t: "考核业务员", v: function(r){ return esc(r.name) + '<span class="drill-go" data-drill="b|' + esc(r.name) + '">趋势 ›</span>'; } },
+    { t: "主KPI网点", v: function(r){ return esc(topKey(r.netCnt)); } },
+    { t: "网格片区", v: function(r){ return esc(Array.from(r.areas).join("、")); } },
+    { t: "中心", v: function(r){ return esc(Array.from(r.centers).join("、")); } },
+    { t: "覆盖网点数", num: true, v: function(r){ return Object.keys(r.netCnt).length; } },
+    { t: "工单数", num: true, v: function(r){ return nfmt(r.total); } },
+    { t: "占比", num: true, v: function(r){ return pct(r.total / total); } }
+  ].concat(state.type === "全部" ? typeCols() : []), rows, {
+    total: recs.length,
+    weight: function(r){ return r.total; },
+    groupOf: function(r){
+      if(state.bossGroup === "center") return Array.from(r.centers)[0] || "未分组";
+      return Array.from(r.areas)[0] || "（未匹配）";
+    },
+    limitPerGroup: BOSS_PER_GROUP
+  });
+  window.__bossRows = rows;
+}
+function centerOfOutlet(name){
+  for(var i = 0; i < META.outlets.length; i++){
+    if(META.outlets[i].n === name) return META.outlets[i].c || "（未匹配）";
+  }
+  return "（未匹配）";
+}
+function renderStore(recs){
+  var total = recs.length || 1;
+  var unreg = 0;
+  recs.forEach(function(r){ if(r.e === "（未登记）") unreg++; });
+  var all = groupStores(recs);
+  var rows = all;
+  // 单一数据源：下拉框显示值必须与 state.storeGroup 完全一致
+  var STORE_PER_GROUP = 3;
+  if(state.storeGroup !== "center" && state.storeGroup !== "area") state.storeGroup = "center";
+  var stSel = document.getElementById("storeGroupBy");
+  if(stSel && stSel.value !== state.storeGroup) stSel.value = state.storeGroup;
+  var stGroupName = state.storeGroup === "center" ? "中心" : "网格片区";
+  document.getElementById("storeDesc").innerHTML =
+    "共 <b>" + nfmt(all.length) + "</b> 个订单合作商，合计 " + nfmt(recs.length) + " 单；" +
+    "表格当前按「" + stGroupName + "」分组折叠，每组默认显示前 " + STORE_PER_GROUP + " 个合作商、最多列出前 20 个，可整组展开；完整明细请导出 CSV。" +
+    (unreg ? "另有 <b>" + nfmt(unreg) + "</b> 单为未登记合作商，未纳入合作商统计。" : "");
+  var top = all.slice(0, 15).slice().reverse();
+  chart("storeChart").setOption({
+    tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
+    grid: { left: 152, right: 56, top: 20, bottom: 40 },
+    xAxis: { type: "value", name: "单量" },
+    yAxis: { type: "category", data: top.map(function(r){ return r.name; }),
+             axisLabel: { fontSize: 11, formatter: function(v){ return v.length > 13 ? v.slice(0, 13) + "…" : v; } } },
+    series: [{ type: "bar", data: top.map(function(r){ return r.total; }),
+      itemStyle: { color: "#4f46e5" }, barMaxWidth: 16,
+      label: { show: true, position: "right", fontSize: 11 } }]
+  });
+  buildGroupedTable("tblStore", [
+    { t: "订单合作商", v: function(r){ return esc(r.name) + '<span class="drill-go" data-drill="e|' + esc(r.name) + '">趋势 ›</span>'; } },
+    { t: "工单数", num: true, v: function(r){ return nfmt(r.total); } },
+    { t: "占比", num: true, v: function(r){ return pct(r.total / total); } },
+    { t: "覆盖网点", num: true, v: function(r){ return r.netCount; } },
+    { t: "主KPI网点", v: function(r){ return esc(r.topNet); } },
+    { t: "网格片区", v: function(r){ return esc(r.areaText); } },
+    { t: "主责任类型", v: function(r){ return esc(r.topType); } }
+  ], rows, {
+    total: recs.length,
+    weight: function(r){ return r.total; },
+    groupOf: function(r){
+      if(state.storeGroup === "area") return (r.areaText || "（未匹配）").split("、")[0];
+      return centerOfOutlet(r.topNet);
+    },
+    limitPerGroup: STORE_PER_GROUP,
+    rowCapPerGroup: 20,
+    unit: "个"
+  });
+  bindDrill("storeChart", "e");
+  window.__storeRows = all;
+  window.__srecs = recs;
+  window.__storeNetRows = groupStoreNet(recs);
+}
+function renderSource(recs){
+  var total = recs.length || 1;
+  var tick = countBy(recs, "q");
+  var phase = countBy(recs, "p");
+  var tickRows = Object.keys(tick).map(function(k){ return { name: k, total: tick[k] }; })
+                       .sort(function(a, b){ return b.total - a.total; }).slice(0, 10);
+  var phaseRows = Object.keys(phase).map(function(k){ return { name: k, total: phase[k] }; })
+                        .sort(function(a, b){ return b.total - a.total; });
+  buildTable("tblSource", [
+    { t: "工单来源", v: function(r){ return esc(r.name) + '<span class="drill-go" data-drill="q|' + esc(r.name) + '">趋势 ›</span>'; } },
+    { t: "工单数", num: true, v: function(r){ return nfmt(r.total); } },
+    { t: "占比", num: true, v: function(r){ return pct(r.total / total); } }
+  ], tickRows);
+  buildTable("tblTicket", [
+    { t: "定责环节", v: function(r){ return esc(r.name) + '<span class="drill-go" data-drill="p|' + esc(r.name) + '">趋势 ›</span>'; } },
+    { t: "工单数", num: true, v: function(r){ return nfmt(r.total); } },
+    { t: "占比", num: true, v: function(r){ return pct(r.total / total); } }
+  ], phaseRows);
+}
+/* ---------- 文字分析（随筛选自动重算） ---------- */
+function setAn(id, html){
+  var el = document.getElementById(id);
+  if(!el) return;
+  if(el.getAttribute("data-edited") === "1") return;
+  el.innerHTML = html;
+}
+function renderAnalysis(recs){
+  var total = recs.length || 1;
+  var tc = countBy(recs, "t");
+  var sorted = TYPES.map(function(t){ return { name: t, v: tc[t] || 0 }; })
+                    .filter(function(x){ return x.v > 0; })
+                    .sort(function(a, b){ return b.v - a.v; });
+  var a1 = sorted[0] || { name: "-", v: 0 }, a2 = sorted[1] || { name: "-", v: 0 }, a3 = sorted[2] || { name: "-", v: 0 };
+  var areaRows = groupDim(recs, "a"), netRows = groupDim(recs, "k"), bossRows = groupDim(recs, "b");
+  var storeRows = groupStores(recs);
+  var scopeTxt = (state.from || state.to)
+    ? ("所选日期 " + dateLabel() + "（" + (isFiltered() ? "筛选范围" : "全量") + "）共 ")
+    : ("本期（" + META.start + " ~ " + META.end + "）共 ");
+  var sum = scopeTxt + nfmt(recs.length) + " 单，涉及 " +
+    new Set(recs.map(function(r){ return r.k; })).size + " 个 KPI网点、" + areaRows.length + " 个网格片区、" +
+    nfmt(registeredStoreCount(recs)) + " 个订单合作商。" +
+    "责任结构以「" + a1.name + "」为主（" + pct(a1.v / total) + "），" +
+    (areaRows[0] ? "片区上「" + areaRows[0].name + "」占 " + pct(areaRows[0].total / total) + "，" : "") +
+    (netRows[0] ? "网点上「" + netRows[0].name + "」最高（" + nfmt(netRows[0].total) + " 单）。" : "");
+  setAn("an-summary", sum);
+  var anType = "共 " + sorted.length + " 类责任类型，「" + a1.name + "」" + nfmt(a1.v) + " 单占 " + pct(a1.v / total) +
+    "，「" + a2.name + "」" + nfmt(a2.v) + " 单占 " + pct(a2.v / total) +
+    "，「" + a3.name + "」" + nfmt(a3.v) + " 单占 " + pct(a3.v / total) +
+    "；前三位合计占 " + pct((a1.v + a2.v + a3.v) / total) + "，责任判定集中度较高。" +
+    (sorted.length > 3 ? "其余 " + (sorted.length - 3) + " 类合计仅占 " + pct((total - a1.v - a2.v - a3.v) / total) + "，可归为长尾类型。" : "");
+  setAn("an-type", anType);
+  var daily = window.__daily || [];
+  if(daily.length){
+    var vs = daily.map(function(d){ return d.total; });
+    var maxV = Math.max.apply(null, vs), minV = Math.min.apply(null, vs);
+    var maxD = daily.filter(function(d){ return d.total === maxV; })[0].name;
+    var minD = daily.filter(function(d){ return d.total === minV; })[0].name;
+    var avg = vs.reduce(function(a, b){ return a + b; }, 0) / daily.length;
+    setAn("an-daily", "统计范围共 " + daily.length + " 天（" + daily[0].name + " ~ " + daily[daily.length - 1].name +
+      "），日均 " + avg.toFixed(1) + " 单；峰值出现在 " + maxD + "（" + nfmt(maxV) + " 单），谷值 " + minD +
+      "（" + nfmt(minV) + " 单），峰谷差 " + nfmt(maxV - minV) + " 单（" + pct((maxV - minV) / (minV || 1)) +
+      "），整体走势" + ((maxV - minV) / avg < 0.15 ? "较为平稳，无异常突增。" : "存在明显波动，建议结合当日活动或系统故障复盘。"));
+  }
+  if(areaRows.length){
+    var aTop = areaRows[0], aTop2 = areaRows[1] || { name: "-", total: 0 }, aTop3 = areaRows[2] || { name: "-", total: 0 };
+    var cr3 = (aTop.total + aTop2.total + aTop3.total) / total;
+    var avgPerNet = areaRows.map(function(r){ return { name: r.name, v: r.total / Math.max(r.nets.size, 1) }; })
+                            .sort(function(x, y){ return y.v - x.v; })[0];
+    setAn("an-area", "共 " + areaRows.length + " 个网格片区，「" + aTop.name + "」" + nfmt(aTop.total) + " 单占 " +
+      pct(aTop.total / total) + "，「" + aTop2.name + "」" + nfmt(aTop2.total) + " 单占 " + pct(aTop2.total / total) +
+      "，「" + aTop3.name + "」" + nfmt(aTop3.total) + " 单占 " + pct(aTop3.total / total) + "；前三片区合计占 " +
+      pct(cr3) + "。单网点均单最高的是「" + avgPerNet.name + "」（" + avgPerNet.v.toFixed(2) + " 单/网点），" +
+      "说明该片区问题集中在少数网点，宜按网点逐个跟盯。");
+  }
+  var centerRows = groupDim(recs, "c");
+  if(centerRows.length){
+    var c1 = centerRows[0], c2 = centerRows[1] || { name: "-", total: 0 };
+    setAn("an-center", "共 " + centerRows.length + " 个中心，「" + c1.name + "」" + nfmt(c1.total) + " 单占 " +
+      pct(c1.total / total) + "，是本期主要承接方；「" + c2.name + "」" + nfmt(c2.total) + " 单占 " +
+      pct(c2.total / total) + "。片区与中心非完全嵌套，跨中心片区需在片区口径下单列跟踪。");
+  }
+  if(netRows.length){
+    var cr5 = netRows.slice(0, 5).reduce(function(a, b){ return a + b.total; }, 0) / total;
+    var avg = total / netRows.length;
+    var above = netRows.filter(function(r){ return r.total > avg; }).length;
+    setAn("an-net", "共 " + netRows.length + " 个 KPI网点，均单 " + avg.toFixed(1) + " 单；「" + netRows[0].name + "」" +
+      nfmt(netRows[0].total) + " 单占 " + pct(netRows[0].total / total) + "，遥遥领先；前 5 个网点合计占 " +
+      pct(cr5) + "。高于均值的网点 " + above + " 个，其余 " + (netRows.length - above) +
+      " 个低于均值，建议优先抓「" + netRows.slice(0, 3).map(function(r){ return r.name; }).join("、") + "」三类高频网点。");
+  }
+  if(bossRows.length){
+    var br5 = bossRows.slice(0, 5).reduce(function(a, b){ return a + b.total; }, 0) / total;
+    var bavg = total / bossRows.length;
+    var babove = bossRows.filter(function(r){ return r.total > bavg; }).length;
+    setAn("an-boss", "共 " + bossRows.length + " 个考核业务员，人均 " + bavg.toFixed(1) + " 单；「" + bossRows[0].name + "」" +
+      nfmt(bossRows[0].total) + " 单占 " + pct(bossRows[0].total / total) + "，前 5 个合计占 " + pct(br5) +
+      "。高于均值 " + babove + " 个，其余 " + (bossRows.length - babove) +
+      " 个低于均值，建议优先跟盯「" + bossRows.slice(0, 3).map(function(r){ return r.name; }).join("、") + "」等高频业务员。");
+  }
+  if(storeRows.length){
+    var s1 = storeRows[0], s10 = storeRows.slice(0, 10);
+    var v10 = s10.reduce(function(a, b){ return a + b.total; }, 0);
+    var ge50 = storeRows.filter(function(r){ return r.total >= 50; }).length;
+    setAn("an-store", "共 " + nfmt(storeRows.length) + " 个订单合作商，单合作商均单 " +
+      (total / storeRows.length).toFixed(2) + " 单；TOP1「" + s1.name + "」" + nfmt(s1.total) + " 单（占 " +
+      pct(s1.total / total) + "），归属 " + s1.topNet + " / " + s1.areaText + "；TOP10 合计 " + nfmt(v10) +
+      " 单占 " + pct(v10 / total) + "，单合作商 50 单以上的 " + ge50 +
+      " 个。合作商与网点高度对应，可按合作商定位到具体网点做源头治理。");
+  }
+  var tick = countBy(recs, "q"), phase = countBy(recs, "p");
+  var tickArr = Object.keys(tick).map(function(k){ return { name: k, v: tick[k] }; }).sort(function(a, b){ return b.v - a.v; });
+  var phaseArr = Object.keys(phase).map(function(k){ return { name: k, v: phase[k] }; }).sort(function(a, b){ return b.v - a.v; });
+  if(tickArr.length){
+    setAn("an-source", "工单来源 TOP1 为「" + tickArr[0].name + "」（" + nfmt(tickArr[0].v) + " 单，" +
+      pct(tickArr[0].v / total) + "）" + (tickArr[1] ? "，其次「" + tickArr[1].name + "」" + pct(tickArr[1].v / total) : "") +
+      "；定责环节以「" + phaseArr[0].name + "」为主（" + nfmt(phaseArr[0].v) + " 单，" +
+      pct(phaseArr[0].v / total) + "）。平台类来源占比越高，说明问题更多暴露在平台侧投诉环节；签收/发件环节占比可用于定位定责落点。");
+  }
+}
+/* ---------- 渲染主流程 ---------- */
+function renderChips(recs){
+  document.getElementById("chips").innerHTML =
+    '<span class="chip">责任类型：<b>' + esc(state.type) + "</b></span>" +
+    '<span class="chip">网格片区：<b>' + esc(state.area) + "</b></span>" +
+    '<span class="chip">KPI网点：<b>' + esc(state.outlet) + "</b></span>" +
+    '<span class="chip">日期：<b>' + esc(dateLabel()) + "</b></span>" +
+    '<span class="chip">命中工单：<b>' + nfmt(recs.length) + " / " + nfmt(META.total) + "</b></span>";
+}
+function renderAll(){
+  destroyCharts();
+  refreshAreaSelect();
+  refreshOutletSelect();
+  refreshTypeSelect();
+  var recs = filtered();
+  renderChips(recs);
+  renderKpi(recs);
+  renderType(recs);
+  renderDaily(recs);
+  renderSlot(recs);
+  renderArea(recs);
+  renderCenter(recs);
+  renderNet(recs);
+  window.__nrecs = recs;
+  renderBoss(recs);
+  window.__brecs = recs;
+  renderStore(recs);
+  renderSource(recs);
+  renderAnalysis(recs);
+  applyOverrides();
+}
+/* ---------- 自定义内容的存取 ---------- */
+function collect(){
+  var tables = {}, texts = {};
+  document.querySelectorAll(".tbl").forEach(function(h){ tables[h.id] = h.innerHTML; });
+  document.querySelectorAll(".analysis").forEach(function(a){ texts[a.id] = a.innerHTML; });
+  var cw = document.getElementById("customWrap");
+  return { tables: tables, texts: texts, custom: cw ? cw.innerHTML : "", at: SAVE_AT };
+}
+function applyOverrides(){
+  var hint = document.getElementById("viewHint");
+  if(isFiltered()){
+    hint.className = "hintbar on";
+    hint.innerHTML = "当前是<b>筛选视图</b>：页面按筛选结果实时重算，文字分析与表格均已联动刷新；筛选视图下「保存修改」不可用，重置筛选即可恢复。";
+    document.getElementById("btnSave").disabled = true;
+    document.getElementById("btnSave").style.opacity = .45;
+    return;
+  }
+  hint.className = "hintbar";
+  document.getElementById("btnSave").disabled = false;
+  document.getElementById("btnSave").style.opacity = 1;
+  if(!OVERRIDES) return;
+  if(typeof OVERRIDES.custom === "string" && document.getElementById("customWrap")){
+    document.getElementById("customWrap").innerHTML = OVERRIDES.custom;
+  }
+  Object.keys(OVERRIDES.tables || {}).forEach(function(id){
+    var host = document.getElementById(id);
+    if(host) host.innerHTML = OVERRIDES.tables[id];
+  });
+  Object.keys(OVERRIDES.texts || {}).forEach(function(id){
+    var el = document.getElementById(id);
+    if(el){ el.innerHTML = OVERRIDES.texts[id]; el.setAttribute("data-edited", "1"); }
+  });
+}
+function markDirty(on){
+  DIRTY = on !== false;
+  document.getElementById("dirtyBadge").className = "dirty" + (DIRTY ? " on" : "");
+}
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.innerHTML = msg;
+  t.className = "toast on";
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(function(){ t.className = "toast"; }, 3200);
+}
+function saveCustom(){
+  if(isFiltered()){
+    toast("当前是筛选视图，请先「重置筛选」再保存。");
+    return;
+  }
+  SAVE_AT = new Date().toLocaleString("zh-CN", { hour12: false });
+  OVERRIDES = collect();
+  OVERRIDES.at = SAVE_AT;
+  OVERRIDES.ver = REPORT_VER;
+  OVERRIDES.sig = DATA_SIG;
+  try{
+    localStorage.setItem(LS_KEY, JSON.stringify(OVERRIDES));
+    markDirty(false);
+    toast("已保存（" + SAVE_AT + "），重新打开本页仍生效。要替换原文件请点「导出 HTML」。");
+  }catch(e){
+    toast("保存失败：" + e.message + "（可改用「导出 HTML」直接生成文件）");
+  }
+}
+/* ---------- 对象趋势下钻（新增：只出趋势与汇总，不含任何运单明细） ---------- */
+var DIM_NAME = { t: "责任类型", s: "揽收业务员", b: "考核业务员", e: "订单合作商",
+                 k: "KPI网点", n: "责任网点", a: "网格片区", c: "中心",
+                 p: "定责环节", q: "工单来源", sl: "求助时间段" };
+var DIM_ORDER = ["sl", "s", "t", "b", "e", "k", "n", "a", "c", "p", "q"];
+var DR = { path: [] };
+var drCharts = {};
+function drChart(id){
+  var dom = document.getElementById(id);
+  if(!dom) return null;
+  if(drCharts[id]){ try{ drCharts[id].dispose(); }catch(e){} }
+  drCharts[id] = echarts.init(dom);
+  return drCharts[id];
+}
+function drScopeRecs(n){
+  if(n === undefined) n = DR.path.length;
+  var all = filtered(), out = [];
+  for(var i = 0; i < all.length; i++){
+    var r = all[i], ok = true;
+    for(var j = 0; j < n; j++){ if(r[DR.path[j].key] !== DR.path[j].val){ ok = false; break; } }
+    if(ok) out.push(r);
+  }
+  return out;
+}
+function drillTo(key, val){
+  if(!val) return;
+  var idx = -1;
+  for(var i = 0; i < DR.path.length; i++){ if(DR.path[i].key === key){ idx = i; break; } }
+  if(idx >= 0) DR.path = DR.path.slice(0, idx);
+  DR.path.push({ key: key, val: val });
+  openDrill();
+}
+function drillBackTo(n){
+  DR.path = DR.path.slice(0, n);
+  if(!DR.path.length){ closeDrill(); return; }
+  openDrill();
+}
+function openDrill(){
+  document.getElementById("drillMask").className = "drill-mask on";
+  document.getElementById("drillPanel").className = "drill-panel on";
+  document.body.style.overflow = "hidden";
+  renderDrill();
+}
+function closeDrill(){
+  document.getElementById("drillMask").className = "drill-mask";
+  document.getElementById("drillPanel").className = "drill-panel";
+  document.body.style.overflow = "";
+}
+function drTable(cols, rows){
+  if(!rows.length) return '<div class="dw-empty">当前范围内没有数据</div>';
+  var head = "<tr>" + cols.map(function(c){ return '<th class="' + (c.num ? "num" : "") + '">' + esc(c.t) + "</th>"; }).join("") + "</tr>";
+  var body = rows.map(function(r){
+    return "<tr>" + cols.map(function(c){ return '<td class="' + (c.num ? "num" : "") + '">' + c.v(r) + "</td>"; }).join("") + "</tr>";
+  }).join("");
+  return '<div class="tablewrap"><table class="dw-tbl"><thead>' + head + "</thead><tbody>" + body + "</tbody></table></div>";
+}
+function renderDrill(){
+  if(!DR.path.length){ closeDrill(); return; }
+  var cur = DR.path[DR.path.length - 1];
+  var recs = drScopeRecs();                 // 当前对象
+  var parent = drScopeRecs(DR.path.length - 1);  // 上一级范围
+  var root = filtered();                    // 全量筛选范围
+  document.getElementById("dwKind").textContent = DIM_NAME[cur.key] || "对象";
+  document.getElementById("dwTitle").textContent = cur.val;
+  /* 面包屑 */
+  var crumb = '<span class="cb" data-back="0">全部筛选范围</span>';
+  DR.path.forEach(function(p, i){
+    crumb += '<span class="sep">›</span><span class="cb" data-back="' + (i + 1) + '">' +
+             esc(DIM_NAME[p.key] || p.key) + "：" + esc(p.val) + "</span>";
+  });
+  document.getElementById("dwCrumb").innerHTML = crumb;
+  /* 每日数据 */
+  var cntByDay = {}, parByDay = {};
+  recs.forEach(function(r){ cntByDay[r.d] = (cntByDay[r.d] || 0) + 1; });
+  parent.forEach(function(r){ parByDay[r.d] = (parByDay[r.d] || 0) + 1; });
+  var days = Object.keys(parByDay).sort(cmpDay);
+  if(!days.length) days = Object.keys(cntByDay).sort(cmpDay);
+  var maxV = 0, maxD = "-";
+  days.forEach(function(d){ var v = cntByDay[d] || 0; if(v > maxV){ maxV = v; maxD = d; } });
+  var nets = new Set(), areas = new Set(), stores = new Set(), emps = new Set();
+  recs.forEach(function(r){ nets.add(r.k); areas.add(r.a); emps.add(r.s); if(r.e !== "（未登记）") stores.add(r.e); });
+  var avg = days.length ? recs.length / days.length : 0;
+  document.getElementById("dwKpis").innerHTML = [
+    { l: "该对象工单数", v: nfmt(recs.length) },
+    { l: "占上级范围", v: pct(recs.length / (parent.length || 1)) },
+    { l: "占全量筛选", v: pct(recs.length / (root.length || 1)) },
+    { l: "日均单量", v: avg.toFixed(1) },
+    { l: "峰值日", v: maxD === "-" ? "-" : maxD.slice(5) + " · " + nfmt(maxV) },
+    { l: "覆盖网点 / 片区", v: nets.size + " / " + areas.size }
+  ].map(function(k){
+    return '<div class="dw-kpi"><div class="l">' + k.l + '</div><div class="v">' + k.v + "</div></div>";
+  }).join("");
+  /* 趋势图 */
+  var color = PALETTE[(DR.path.length * 3 + cur.val.length) % PALETTE.length];
+  var c1 = drChart("dwTrend");
+  if(c1){
+    c1.setOption({
+      tooltip: { trigger: "axis" },
+      legend: { data: ["该对象单量", "占当日上级比"], bottom: 0, itemWidth: 12, itemHeight: 10,
+                itemGap: 12, textStyle: { fontSize: 11 } },
+      grid: { left: 56, right: 62, top: 28, bottom: 58 },
+      xAxis: { type: "category", data: days, axisLabel: { fontSize: 11 } },
+      yAxis: [{ type: "value", name: "单量" },
+              { type: "value", name: "占比", min: 0, axisLabel: { formatter: "{value}%" } }],
+      series: [
+        { name: "该对象单量", type: "bar", barMaxWidth: 26,
+          itemStyle: { color: color, borderRadius: [3, 3, 0, 0] },
+          data: days.map(function(d){ return cntByDay[d] || 0; }),
+          label: { show: days.length <= 15, position: "top", fontSize: 10,
+                   formatter: function(p){ return p.value || ""; } } },
+        { name: "占当日上级比", type: "line", yAxisIndex: 1, smooth: true, symbolSize: 6,
+          itemStyle: { color: "#111827" }, lineStyle: { width: 2 },
+          data: days.map(function(d){ return +(((cntByDay[d] || 0) / (parByDay[d] || 1)) * 100).toFixed(2); }) }
+      ]
+    });
+  }
+  /* 逐日汇总 */
+  var cum = 0;
+  var dailyRows = days.map(function(d){
+    var v = cntByDay[d] || 0; cum += v;
+    return { d: d, v: v, p: parByDay[d] || 0, cum: cum };
+  });
+  document.getElementById("dwDailyTbl").innerHTML = drTable([
+    { t: "考核日期", v: function(r){ return esc(r.d); } },
+    { t: "该对象单量", num: true, v: function(r){ return nfmt(r.v); } },
+    { t: "上级范围当日总量", num: true, v: function(r){ return nfmt(r.p); } },
+    { t: "占当日比", num: true, v: function(r){ return pct(r.v / (r.p || 1)); } },
+    { t: "累计单量", num: true, v: function(r){ return nfmt(r.cum); } }
+  ], dailyRows);
+  /* 构成下钻：选 4 个未在路径上的维度 */
+  var pathKeys = DR.path.map(function(p){ return p.key; });
+  var dims = DIM_ORDER.filter(function(k){ return pathKeys.indexOf(k) < 0; }).slice(0, 4);
+  var wrap = document.getElementById("dwDists");
+  if(!dims.length || !recs.length){
+    wrap.innerHTML = '<div class="dw-empty">当前范围没有可继续下钻的维度</div>';
+    return;
+  }
+  wrap.innerHTML = dims.map(function(k, i){
+    return '<div class="dw-dcard"><p class="dw-t">按' + DIM_NAME[k] + ' TOP10</p>' +
+           '<div id="dwD' + i + '" class="chart" style="height:236px;"></div></div>';
+  }).join("");
+  dims.forEach(function(k, i){
+    var rows = groupDim(recs, k).slice(0, 10).reverse();
+    var c = drChart("dwD" + i);
+    if(!c) return;
+    c.setOption({
+      tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
+      grid: { left: k === "e" || k === "s" || k === "n" ? 120 : 84, right: 52, top: 14, bottom: 26 },
+      xAxis: { type: "value", name: "单量" },
+      yAxis: { type: "category", data: rows.map(function(r){ return r.name; }),
+               axisLabel: { fontSize: 11, formatter: function(v){ return v.length > 12 ? v.slice(0, 12) + "…" : v; } } },
+      series: [{ type: "bar", data: rows.map(function(r){ return r.total; }), barMaxWidth: 13,
+                 itemStyle: { color: "#4f46e5" }, cursor: "pointer",
+                 label: { show: true, position: "right", fontSize: 11 } }]
+    });
+    c.on("click", function(p){ drillTo(k, p.name); });
+  });
+  setTimeout(function(){ Object.keys(drCharts).forEach(function(k){ try{ drCharts[k].resize(); }catch(e){} }); }, 40);
+}
+function bindDrill(chartId, dim){
+  var c = charts[chartId];
+  if(!c || !c.on) return;
+  c.on("click", function(p){
+    var v = "";
+    if(dim === "t"){ v = p.seriesName || p.name; if(TYPES.indexOf(v) < 0) return; }
+    else { v = p.name; }
+    if(v) drillTo(dim, v);
+  });
+}
+/* ---------- 事件 ---------- */
+document.addEventListener("input", function(e){
+  if(e.target && e.target.classList && e.target.classList.contains("analysis")){
+    e.target.setAttribute("data-edited", "1");
+  }
+  if(e.target && e.target.isContentEditable){ markDirty(true); }
+}, true);
+document.addEventListener("change", function(e){
+  if(e.target && e.target.id === "storeGroupBy"){
+    state.storeGroup = e.target.value;
+    var rr = window.__srecs || filtered();
+    renderStore(rr);
+    return;
+  }
+  if(e.target && e.target.id === "netGroupBy"){
+    state.netGroup = e.target.value;
+    renderNet(window.__nrecs || filtered());
+    return;
+  }
+  if(e.target && e.target.id === "bossGroupBy"){
+    state.bossGroup = e.target.value;
+    renderBoss(window.__brecs || filtered());
+  }
+});
+document.addEventListener("click", function(e){
+  var back = e.target.closest ? e.target.closest("[data-back]") : null;
+  if(back){
+    e.preventDefault();
+    drillBackTo(+back.getAttribute("data-back"));
+    return;
+  }
+  var dg = e.target.closest ? e.target.closest("[data-drill]") : null;
+  if(dg){
+    e.preventDefault(); e.stopPropagation();
+    if(window.getSelection){ try{ window.getSelection().removeAllRanges(); }catch(err){} }
+    var parts = dg.getAttribute("data-drill").split("|");
+    drillTo(parts[0], parts.slice(1).join("|"));
+    return;
+  }
+  var host = e.target.closest ? e.target.closest(".tbl") : null;
+  if(!host) return;
+  var th = e.target.closest ? e.target.closest("th[data-col]") : null;
+  if(th){ onSortClick(host.id, +th.getAttribute("data-col")); return; }
+  var grpRow = e.target.closest("tr.grp-row");
+  if(grpRow && !e.target.closest("[data-act]")){ toggleGroup(host, grpRow); return; }
+  var btn = e.target.closest ? e.target.closest("[data-act]") : null;
+  if(!btn) return;
+  var act = btn.getAttribute("data-act");
+  var id = host.id;
+  if(act === "toggle"){
+    host.classList.toggle("collapsed");
+    var lim = (CACHE[id] && CACHE[id].opt.limit) || 10;
+    var rowsN = (CACHE[id] && CACHE[id].rows.length) || 0;
+    btn.textContent = host.classList.contains("collapsed") ? "展开全部 " + rowsN + " 行" : "收起（只看 " + lim + " 行）";
+  }else if(act === "addrow"){
+    addRow(host);
+  }else if(act === "del"){
+    var tr = btn.closest("tr");
+    if(tr){ tr.parentNode.removeChild(tr); markDirty(true); }
+  }else if(act === "gmore"){
+    var gid = btn.closest("tr").getAttribute("data-grp");
+    var list2 = host.querySelectorAll('tr.gb[data-grp="' + gid + '"]');
+    for(var i = 0; i < list2.length; i++){ list2[i].classList.remove("over-limit", "g-hide"); }
+    var gr = host.querySelector('tr.grp-row[data-grp="' + gid + '"]');
+    if(gr) gr.classList.remove("folded");
+    btn.textContent = "已展开";
+  }else if(act === "gall"){
+    host.querySelectorAll("tr.gb").forEach(function(tr){ tr.classList.remove("g-hide", "over-limit"); });
+    host.querySelectorAll("tr.grp-row").forEach(function(tr){ tr.classList.remove("folded"); });
+  }else if(act === "gnone"){
+    host.querySelectorAll("tr.gb").forEach(function(tr){ tr.classList.add("g-hide"); });
+    host.querySelectorAll("tr.grp-row").forEach(function(tr){ tr.classList.add("folded"); });
+  }else if(act === "restore"){
+    var c = CACHE[id];
+    if(!c) return;
+    if(!confirm("将「" + id + "」这张表恢复为脚本生成的原始数据？你自己的改动会被丢弃。")) return;
+    delete SORT[id];
+    if(c.kind === "grouped"){ buildGroupedTable(id, c.cols, c.rows, c.opt); }
+    else { buildTable(id, c.cols, c.rows, c.opt); }
+    markDirty(true);
+  }
+});
+/* ---------- 导出 ---------- */
+function download(filename, text, mime){
+  var blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(a.href); }, 200);
+}
+function csvCell(v){
+  var s = String(v == null ? "" : v);
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function downloadCsv(filename, header, rows){
+  var lines = [header.map(csvCell).join(",")];
+  rows.forEach(function(r){ lines.push(r.map(csvCell).join(",")); });
+  download(filename, "\ufeff" + lines.join("\r\n"), "text/csv;charset=utf-8");
+}
+function stamp(){
+  var d = new Date(), p = function(n){ return n < 10 ? "0" + n : n; };
+  return "" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
+}
+function exportHtml(){
+  if(isFiltered()){ toast("请先「重置筛选」，再导出完整报告。"); return; }
+  if(!OVERRIDES){ OVERRIDES = collect(); }
+  var clone = document.documentElement.cloneNode(true);
+  var old = clone.querySelector("script[data-inline-overrides]");
+  if(old) old.remove();
+  var sc = document.createElement("script");
+  sc.setAttribute("data-inline-overrides", "1");
+  sc.textContent = "window.__INLINE_OVERRIDES__=" + JSON.stringify(OVERRIDES) + ";";
+  clone.querySelector("head").appendChild(sc);
+  download("散件求助统计_报告_编辑版_" + stamp() + ".html", "<!DOCTYPE html>\n" + clone.outerHTML, "text/html;charset=utf-8");
+  toast("已导出 HTML，可直接覆盖原报告文件。");
+}
+/* ---------- 控件 ---------- */
+function fillSelect(el, items, allLabel){
+  el.innerHTML = '<option value="全部">' + allLabel + "</option>" + items.map(function(it){
+    return '<option value="' + esc(it.value) + '">' + esc(it.label) + "</option>";
+  }).join("");
+}
+/* 日期范围口径的数据（只按日期过滤，用于刷新筛选下拉里的计数） */
+function dateScopedRecs(){
+  var out = [];
+  for(var i = 0; i < RECS.length; i++){
+    var r = RECS[i];
+    if(state.from && r.d < state.from) continue;
+    if(state.to && r.d > state.to) continue;
+    out.push(r);
+  }
+  return out;
+}
+/* 片区下拉：计数随日期筛选实时重算，并保留当前选中 */
+function refreshAreaSelect(){
+  var el = document.getElementById("selArea");
+  if(!el) return;
+  var base = dateScopedRecs();
+  var cnt = countBy(base, "a");
+  var cur = state.area;
+  var areas = META.areas.slice().sort(function(a, b){ return (cnt[b] || 0) - (cnt[a] || 0); });
+  fillSelect(el, areas.map(function(a){
+    return { value: a, label: a + "（" + nfmt(cnt[a] || 0) + "）" };
+  }), "全部片区（" + areas.length + "个 · " + nfmt(base.length) + "单）");
+  el.value = (cur === "全部") ? "全部" : cur;
+  if(el.value !== (cur === "全部" ? "全部" : cur)) el.value = "全部";
+}
+/* 网点下拉：计数随日期 + 片区筛选实时重算，并保留当前选中 */
+function refreshOutletSelect(){
+  var el = document.getElementById("selOutlet");
+  if(!el) return;
+  var base = dateScopedRecs();
+  var cnt = {};
+  for(var i = 0; i < base.length; i++){
+    var r = base[i];
+    if(state.area !== "全部" && r.a !== state.area) continue;
+    cnt[r.k] = (cnt[r.k] || 0) + 1;
+  }
+  var totalInScope = 0;
+  for(var k in cnt){ totalInScope += cnt[k]; }
+  var list = META.outlets.filter(function(o){ return state.area === "全部" || o.a === state.area; });
+  list.sort(function(a, b){ return (cnt[b.n] || 0) - (cnt[a.n] || 0); });
+  var cur = state.outlet;
+  fillSelect(el, list.map(function(o){
+    return { value: o.n, label: o.n + "（" + nfmt(cnt[o.n] || 0) + "）" };
+  }), (state.area === "全部" ? "全部网点（" + list.length + "个" : state.area + " 全部网点（" + list.length + "个") +
+     " · " + nfmt(totalInScope) + "单）");
+  if(cur !== "全部" && cur) el.value = cur;
+  if(el.value !== (cur || "全部")){ state.outlet = "全部"; el.value = "全部"; }
+}
+function buildAreaSelect(){
+  state.area = "全部";
+  refreshAreaSelect();
+}
+function buildOutletSelect(){
+  state.outlet = "全部";
+  refreshOutletSelect();
+}
+function init(){
+  document.getElementById("meta").textContent =
+    "统计周期：" + META.start + " ~ " + META.end + "　|　全量工单 " + nfmt(META.total) +
+    " 条　|　生成时间 " + META.generated + (SAVE_AT ? "　|　自定义保存于 " + SAVE_AT : "");
+  var tc = countBy(RECS, "t");
+  fillSelect(document.getElementById("selType"), TYPES.map(function(t){
+    return { value: t, label: t + "（" + nfmt(tc[t] || 0) + "）" };
+  }), "全部类型（" + TYPES.length + "类）");
+  buildAreaSelect();
+  buildOutletSelect();
+  var fEl = document.getElementById("dateFrom"), tEl = document.getElementById("dateTo");
+  fEl.min = META.start; fEl.max = META.end; tEl.min = META.start; tEl.max = META.end;
+  fEl.onchange = function(){ applyDate(fEl.value, tEl.value); };
+  tEl.onchange = function(){ applyDate(fEl.value, tEl.value); };
+  document.querySelectorAll(".date-quick button").forEach(function(btn){
+    btn.onclick = function(){
+      var v = btn.getAttribute("data-day");
+      if(v === "all"){ applyDate("", ""); return; }
+      var n = parseInt(v, 10);
+      var to = META.end, from = shiftDay(META.end, n + 1);
+      if(cmpDay(from, META.start) < 0) from = META.start;
+      applyDate(from, to);
+    };
+  });
+  document.getElementById("selType").onchange = function(e){ state.type = e.target.value; renderAll(); };
+  document.getElementById("selArea").onchange = function(e){
+    state.area = e.target.value;
+    state.outlet = "全部";
+    renderAll();
+  };
+  document.getElementById("selOutlet").onchange = function(e){ state.outlet = e.target.value; renderAll(); };
+  document.getElementById("btnResetFilter").onclick = function(){
+    state = { type: "全部", area: "全部", outlet: "全部", from: "", to: "", netGroup: "area", storeGroup: "area", bossGroup: "area" };
+    document.getElementById("selType").value = "全部";
+    var f0 = document.getElementById("dateFrom"), t0 = document.getElementById("dateTo");
+    if(f0) f0.value = ""; if(t0) t0.value = "";
+    document.querySelectorAll(".analysis").forEach(function(a){ a.removeAttribute("data-edited"); });
+    SORT = {};
+    buildAreaSelect();
+    buildOutletSelect();
+    renderAll();
+    toast("筛选已重置");
+  };
+  document.getElementById("btnAddCustom").onclick = function(){ addCustomBlock("text"); };
+  document.getElementById("btnAddCustomTable").onclick = function(){ addCustomBlock("table"); };
+  document.getElementById("dwClose").onclick = closeDrill;
+  document.getElementById("drillMask").onclick = closeDrill;
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && document.getElementById("drillPanel").className.indexOf("on") > -1) closeDrill();
+  });
+  document.getElementById("btnSave").onclick = saveCustom;
+  document.getElementById("btnExport").onclick = exportHtml;
+  document.getElementById("btnClearEdits").onclick = function(){
+    if(!confirm("清空本机保存的全部自定义内容（表格改动 + 文字分析），恢复脚本原始输出？")) return;
+    try{ localStorage.removeItem(LS_KEY); }catch(e){}
+    OVERRIDES = null; SAVE_AT = ""; SORT = {};
+    var cw = document.getElementById("customWrap"); if(cw) cw.innerHTML = "";
+    document.querySelectorAll(".analysis").forEach(function(a){ a.removeAttribute("data-edited"); });
+    renderAll();
+    markDirty(false);
+    toast("已清空自定义内容，页面恢复为脚本原始输出。");
+  };
+  document.getElementById("btnCsvNet").onclick = function(){
+    var rows = (window.__netRows || []).map(function(r){
+      var a = "";
+      META.outlets.forEach(function(o){ if(o.n === r.name) a = o.a; });
+      var line = [r.name, a, r.total];
+      TYPES.forEach(function(t){ line.push(r.tc[t] || 0); });
+      return line;
+    });
+    downloadCsv("KPI网点统计_" + stamp() + ".csv", ["KPI网点", "网格片区", "工单数"].concat(TYPES), rows);
+  };
+  document.getElementById("btnCsvBoss").onclick = function(){
+    var rows = groupDim(RECS, "b").map(function(r){
+      var line = [r.name, topKey(r.netCnt), Array.from(r.areas).join("、"), Array.from(r.centers).join("、"), Object.keys(r.netCnt).length, r.total];
+      TYPES.forEach(function(t){ line.push(r.tc[t] || 0); });
+      return line;
+    });
+    downloadCsv("考核业务员统计_" + stamp() + ".csv", ["考核业务员", "主KPI网点", "网格片区", "中心", "覆盖网点数", "工单数"].concat(TYPES), rows);
+  };
+  document.getElementById("btnCsvStore").onclick = function(){
+    var rows = (window.__storeNetRows || []).map(function(r){ return [r.store, r.net, r.area, r.center, r.total]; });
+    downloadCsv("合作商x网点x片区明细_" + stamp() + ".csv",
+      ["订单合作商", "KPI网点", "网格片区", "中心", "工单数"], rows);
+  };
+  renderAll();
+  window.addEventListener("resize", function(){
+    Object.keys(charts).forEach(function(k){ try{ charts[k].resize(); }catch(e){} });
+    Object.keys(drCharts).forEach(function(k){ try{ drCharts[k].resize(); }catch(e){} });
+  });
+}
+/*CORE_END*/
+OVERRIDES = (window.__INLINE_OVERRIDES__) || null;
+if(!OVERRIDES){
+  try{ OVERRIDES = JSON.parse(localStorage.getItem(LS_KEY) || "null"); }catch(e){ OVERRIDES = null; }
+}
+if(OVERRIDES && OVERRIDES.at){ SAVE_AT = OVERRIDES.at; }
+var __OVER_DROPPED = false;
+if(OVERRIDES && (OVERRIDES.ver !== REPORT_VER || OVERRIDES.sig !== DATA_SIG)){
+  OVERRIDES = null; SAVE_AT = ""; __OVER_DROPPED = true;
+  try{ localStorage.removeItem(LS_KEY); }catch(e){}
+}
+if (typeof document !== "undefined" && document.getElementById && typeof echarts !== "undefined") { init(); }
+if (typeof __OVER_DROPPED !== "undefined" && __OVER_DROPPED && typeof toast === "function") {
+  setTimeout(function(){ toast("检测到与当前数据不匹配的历史编辑快照（旧数据/旧版本），已自动作废并清理，页面按全量最新数据展示。"); }, 800);
+}
+</script>
+</body>
+</html>
